@@ -1,0 +1,102 @@
+# Track 5: speech-level LLM detector
+
+*Has the spread of generative AI had an impact? How can we detect a speech written by AI?* The track 5 EDA
+(population-level traces, figures 01–21, `reports/eda/t5/`) is in [`../eda/t5_generative_ai/`](../eda/t5_generative_ai/README.md).
+This folder works at the **speech level**:
+
+1. **Build a labelled dataset with LLMs.** Instruct LLMs write an AI version of real pre-2022 speeches
+   (English and French). Each speech is processed by one of three **tasks**: `rewrite` (paraphrase),
+   `polish` (light edit, the hardest case) or `draft` (written from notes taken from its first sentences).
+   Several **generators** can be stacked (Qwen 0.5B→7B, Phi-3.5, Mistral, Llama), with the same originals
+   for each one.
+2. **Zero-shot scores** (optional). Perplexity, burstiness and **Binoculars** (Hans et al. 2024) under a
+   base/instruct pair of models. No training needed.
+3. **Train a detector** (human vs AI versions of the **same** speeches, so the topic is held fixed). You
+   choose the detector:
+   - `tfidf_lr`, `tfidf_word_char_lr`: TF-IDF trained from scratch, runs on CPU.
+   - `embed_lr`: a frozen BERT-type encoder plus logistic regression.
+   - `finetune`: an encoder fine-tuned end to end.
+
+   Evaluation uses folds by speech, AUC per generator and per task, and a **leave-one-generator-out** test
+   (honest accuracy on an LLM we did not simulate).
+4. **Apply it** to the real speeches. The threshold is set at 1 % false positives on held-out 2016–21
+   speeches. The output is the share of speeches flagged per chamber and half-year, plus a share corrected
+   for sensitivity. It is never a judgement about one speech or member.
+5. **Cross-checks.**
+   - an **unsupervised Poisson mixture** over LLM-style marker counts (US Congress), compared with the
+     detector;
+   - **crossings** of the flags with genre (tributes), length and theme.
+
+## Commands
+
+```bash
+python -m src.t5_llm_detector presets                       # every generator / scorer / encoder preset
+# GPU steps (Colab T4): cached in artifacts/t5_detector/, resumable
+python -m src.t5_llm_detector generate --generator qwen7b --n-per-lang 500      # 4-bit, ~6 GB
+python -m src.t5_llm_detector generate --generator phi3.5 --n-per-lang 500      # a 2nd family for the unseen-generator test
+python -m src.t5_llm_detector perplexity --scorer qwen1.5b                       # + Binoculars
+# detectors: one run folder each
+python -m src.t5_llm_detector train --detector tfidf_lr                          # CPU, minutes
+python -m src.t5_llm_detector train --detector embed_lr --encoder xlmr
+python -m src.t5_llm_detector train --detector finetune --encoder mdeberta --no-per-lang --epochs 3
+python -m src.t5_llm_detector train --detector tfidf_lr --generators qwen7b --tasks polish --tag polish_only
+python -m src.t5_llm_detector compare                                            # all runs side by side
+```
+
+Useful flags for `train`:
+
+| Flag | Effect |
+|---|---|
+| `--generators` | which paraphrase caches to train on (default: all of them) |
+| `--tasks` | restrict to some tasks |
+| `--no-per-lang` | one multilingual model instead of one per language |
+| `--max-words` | both sides are truncated to the same length (default 300) |
+| `--keep-stage` | keep stage directions such as "(Applause)" (removed by default: only human records have them) |
+| `--cv-folds` | number of cross-validation folds |
+| `--apply-max-per-cell` | real speeches scored per chamber × half-year |
+| `--epochs`, `--lr`, `--batch-size`, `--grad-accum` | fine-tuning settings |
+
+`python -m src.t5_llm_detector.llm generate|perplexity|report|all` still works: it runs the first version
+(Qwen2.5-0.5B, tf-idf).
+
+## Code
+
+| File | Role |
+|---|---|
+| `config.py` | presets (generators, scorers, encoders, detectors), prompts / tasks, `GenConfig`, `TrainConfig`, every path |
+| `data.py` | real speeches (shared cache with the EDA), originals sampling, prompts, `clean_ai`, `normalize`, labelled pairs |
+| `lm.py` | causal LM loading (CUDA / MPS / CPU, fp16, 4-bit), batched chat generation, perplexity / Binoculars |
+| `generate.py`, `perplexity.py` | the two GPU steps (checkpointed) |
+| `detectors.py` | `TfidfLR`, `EmbedLR` (+ `Encoder`), `FineTune`; `make_detector`, `load_detector` |
+| `evaluate.py` | cross-validation by speech, leave-one-generator-out, metrics, application, corrected prevalence |
+| `mixture.py` | Poisson mixture over marker counts (from `IDEAS/ai_detection.py`) |
+| `crossings.py` | flags × genre / length / theme |
+| `figures.py`, `report.py` | figures 01–06, run folder, `web_data.json` for the website, comparison page |
+| `__main__.py` | command line |
+| `llm.py` | compatibility with the first version (used by the EDA power test) |
+| `IDEAS/` | the team's first draft (not versioned) |
+
+## Outputs and logs
+
+```text
+artifacts/t5_detector/paraphrases/<generator>.parquet   labelled pairs (id, source, lang, human, ai, generator, task)
+artifacts/t5_detector/perplexity_<scorer>.parquet       zero-shot scores
+reports/t5_detector/logs/generate_<gen>.log             logs of the GPU steps (appended on each rerun)
+reports/t5_detector/runs/<run>/                         one folder per detector configuration:
+    run.log  config.json  metrics.json  oof.parquet  scored.parquet  prevalence.csv
+    index.html  01_perplexity … 06_crossings (.png/.csv)  web_data.json  models/<lang>/
+reports/t5_detector/runs_log.csv  +  index.html         comparison of all runs
+```
+
+A run is named `<detector>[-<encoder>]__<generators>[_<tasks>][_multi][_<tag>]`, and a rerun overwrites its
+own folder and its line in `runs_log.csv`. Every print and traceback of a step also goes to its log file
+(`src/common/runlog.py`). Fine-tuned weights (`models/*/hf/`) are git-ignored.
+
+## Limits
+
+- The detector learns the generators' style. Only the leave-one-generator-out AUC says how it does on
+  other tools.
+- Synthetic AI text has no transcription artefacts. Stage directions are removed on both sides and lengths
+  are equalised, but real AI-assisted speeches are probably harder to detect. The corrected share is
+  therefore a lower bound.
+- Pretrained models (generators, encoders, scorers) are allowed for track 2 / track 5, but not for track 1.
