@@ -41,6 +41,11 @@ python -m src.t5_llm_detector train --detector embed_lr --encoder xlmr
 python -m src.t5_llm_detector train --detector finetune --encoder mdeberta --no-per-lang --epochs 3
 python -m src.t5_llm_detector train --detector tfidf_lr --generators qwen7b --tasks polish --tag polish_only
 python -m src.t5_llm_detector compare                                            # all runs side by side
+python -m src.t5_llm_detector site                                               # public web page -> site/ (GitHub Pages)
+# to Colab and back (step by step: COLAB.md, notebook: notebooks/t5_detector_colab.ipynb)
+python -m src.t5_llm_detector bundle                    # local -> exports/t5_colab_bundle.zip, upload to Drive
+python -m src.t5_llm_detector pack --out <drive dir>    # on Colab -> t5_colab_results_<time>.zip
+python -m src.t5_llm_detector unpack <zip>              # local: files back in place, runs log rebuilt
 ```
 
 Useful flags for `train`:
@@ -72,6 +77,8 @@ Useful flags for `train`:
 | `mixture.py` | Poisson mixture over marker counts (from `IDEAS/ai_detection.py`) |
 | `crossings.py` | flags × genre / length / theme |
 | `figures.py`, `report.py` | figures 01–06, run folder, `web_data.json` for the website, comparison page |
+| `website.py` | `site`: gathers the EDA CSVs (`reports/eda/t5/`) and every run's `web_data.json` into `site/data.js` + `site/img/` for the public page (`site/index.html`, `app.js`, `style.css`) |
+| `colab.py` | `bundle` / `pack` / `unpack`: the zips to Colab and back ([COLAB.md](COLAB.md)) |
 | `__main__.py` | command line |
 | `llm.py` | compatibility with the first version (used by the EDA power test) |
 | `IDEAS/` | the team's first draft (not versioned) |
@@ -83,9 +90,10 @@ artifacts/t5_detector/paraphrases/<generator>.parquet   labelled pairs (id, sour
 artifacts/t5_detector/perplexity_<scorer>.parquet       zero-shot scores
 reports/t5_detector/logs/generate_<gen>.log             logs of the GPU steps (appended on each rerun)
 reports/t5_detector/runs/<run>/                         one folder per detector configuration:
-    run.log  config.json  metrics.json  oof.parquet  scored.parquet  prevalence.csv
+    run.log  config.json  summary.json  metrics.json  oof.parquet  scored.parquet  prevalence.csv
     index.html  01_perplexity … 06_crossings (.png/.csv)  web_data.json  models/<lang>/
-reports/t5_detector/runs_log.csv  +  index.html         comparison of all runs
+reports/t5_detector/runs_log.csv  +  index.html         comparison of all runs (rebuilt from runs/*/summary.json)
+exports/                                                 Colab bundle and results zips (git-ignored)
 ```
 
 A run is named `<detector>[-<encoder>]__<generators>[_<tasks>][_multi][_<tag>]`, and a rerun overwrites its
@@ -100,3 +108,13 @@ own folder and its line in `runs_log.csv`. Every print and traceback of a step a
   are equalised, but real AI-assisted speeches are probably harder to detect. The corrected share is
   therefore a lower bound.
 - Pretrained models (generators, encoders, scorers) are allowed for track 2 / track 5, but not for track 1.
+
+## Web page (GitHub Pages)
+
+`site/` is a static page for a broad audience: key numbers, a word explorer, the trend test, a map of themes × chambers,
+sentence patterns, the false-alarm and power controls, and the detector results. It has no dependencies and also opens
+straight from disk. Rebuild its data with `python -m src.eda --only t5` and then `python -m src.t5_llm_detector site`.
+The detector section fills in by itself once runs exist in `reports/t5_detector/runs/`; until then it shows the first
+version. `.github/workflows/pages.yml` publishes `site/` on every push to `main` (one-time setup: Settings → Pages →
+Source: GitHub Actions). `docs/` is not used for Pages because it holds the organisers' documents.
+

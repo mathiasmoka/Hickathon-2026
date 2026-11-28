@@ -7,6 +7,7 @@
     python -m src.t5_llm_detector train --detector embed_lr --encoder xlmr  # GPU advised
     python -m src.t5_llm_detector train --detector finetune --encoder mdeberta --no-per-lang --epochs 3
     python -m src.t5_llm_detector compare                                   # reports/t5_detector/index.html
+    python -m src.t5_llm_detector bundle | pack | unpack <zip>              # to Colab and back (COLAB.md)
 
 Slow steps log to reports/t5_detector/logs/<step>_<name>.log, a training run to its own
 reports/t5_detector/runs/<run>/run.log (see config.py for the full layout).
@@ -85,7 +86,16 @@ def main(argv=None) -> None:
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--tag", default="")
 
-    sub.add_parser("compare", help="rebuild reports/t5_detector/index.html from runs_log.csv")
+    sub.add_parser("compare", help="rebuild runs_log.csv and reports/t5_detector/index.html from the run folders")
+
+    sub.add_parser("bundle", help="local: zip code + speeches cache + caches for Colab (exports/)")
+    k = sub.add_parser("pack", help="Colab: zip every output to bring back")
+    k.add_argument("--out", type=Path, default=None, help="folder of the zip (default exports/, e.g. a Drive folder)")
+    k.add_argument("--with-models", action="store_true", help="include fine-tuned weights (models/*/hf/, large)")
+    k.add_argument("--runs", nargs="+", default=None, help="only these run folders (default: all)")
+    u = sub.add_parser("unpack", help="local: put a Colab results zip back in place")
+    u.add_argument("zip", type=Path)
+    u.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
     if args.step == "presets":
@@ -123,6 +133,18 @@ def main(argv=None) -> None:
         from src.t5_llm_detector.report import compare
 
         print(f"[report] {compare()}")
+    elif args.step == "bundle":
+        from src.t5_llm_detector.colab import bundle
+
+        bundle()
+    elif args.step == "pack":
+        from src.t5_llm_detector.colab import pack
+
+        pack(args.out, with_models=args.with_models, runs=args.runs)
+    elif args.step == "unpack":
+        from src.t5_llm_detector.colab import unpack
+
+        unpack(args.zip, dry_run=args.dry_run)
 
 
 if __name__ == "__main__":

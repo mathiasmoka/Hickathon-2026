@@ -7,10 +7,11 @@
         oof.parquet      out-of-fold scores of the labelled pairs
         scored.parquet   detector score of real speeches (id, chamber, half-year, score, flag: no text, no name)
         prevalence.csv   share flagged per chamber and half-year (+ corrected share)
+        summary.json     this run's line of runs_log.csv
         index.html       the report (figures 01-07 with their data tables)
         web_data.json    the numbers the web page needs
         models/<lang>/   the trained detector (load with detectors.load_detector)
-    reports/t5_detector/runs_log.csv   one line per run
+    reports/t5_detector/runs_log.csv   one line per run (rebuilt from runs/*/summary.json)
     reports/t5_detector/index.html     comparison of all runs
 """
 from __future__ import annotations
@@ -171,6 +172,7 @@ def _examples(pp: pd.DataFrame, k: int = 2) -> list[dict]:
 
 
 def _append_runs_log(cfg: K.TrainConfig, m: dict, n_pairs: int) -> None:
+    """Write runs/<run>/summary.json (one line of the comparison table), then rebuild runs_log.csv."""
     row = {"time": f"{datetime.now():%Y-%m-%d %H:%M}", "run": cfg.run_name, "detector": cfg.detector,
            "encoder": "" if cfg.detector.startswith("tfidf") else cfg.encoder,
            "generators": "+".join(cfg.generators), "tasks": "+".join(cfg.tasks), "n_pairs": n_pairs}
@@ -181,20 +183,27 @@ def _append_runs_log(cfg: K.TrainConfig, m: dict, n_pairs: int) -> None:
     row["auc_unseen_mean"] = unseen["auc"].mean() if len(unseen) else None
     for src in K.SOURCES:
         row[f"after_{src}"] = m["flagged_after_pct"].get(src)
-    log = pd.read_csv(K.RUNS_LOG) if K.RUNS_LOG.exists() else pd.DataFrame()
+    (cfg.run_dir / "summary.json").write_text(json.dumps(_jsonable(row), indent=2))
+    rebuild_runs_log()
+
+
+def rebuild_runs_log() -> pd.DataFrame:
+    """runs_log.csv from every runs/*/summary.json: a run folder copied back from Colab shows up on its own."""
+    rows = [json.loads(p.read_text()) for p in sorted(K.RUNS_DIR.glob("*/summary.json"))]
+    log = pd.DataFrame(rows)
     if len(log):
-        log = log[log["run"] != cfg.run_name]          # a rerun replaces its line
-    log = pd.concat([log, pd.DataFrame([row])], ignore_index=True)
-    K.RUNS_LOG.parent.mkdir(parents=True, exist_ok=True)
-    log.to_csv(K.RUNS_LOG, index=False)
-    print(f"[t5 run] runs log -> {K.RUNS_LOG}")
+        K.RUNS_LOG.parent.mkdir(parents=True, exist_ok=True)
+        log.to_csv(K.RUNS_LOG, index=False)
+        print(f"[t5 run] runs log ({len(log)} runs) -> {K.RUNS_LOG}")
+    return log
 
 
 def compare() -> Path | None:
     """reports/t5_detector/index.html: every run side by side, with links to their reports."""
-    if not K.RUNS_LOG.exists():
+    log = rebuild_runs_log()
+    if log.empty:
         return None
-    log = pd.read_csv(K.RUNS_LOG).sort_values(["auc_en", "auc_fr"], ascending=False)
+    log = log.sort_values([c for c in ("auc_en", "auc_fr") if c in log], ascending=False)
     rep = Report("Track 5: speech-level AI detectors compared",
                  "One line per detector configuration (generator(s) of the labelled pairs × detector). AUC = "
                  "out-of-fold on held-out pairs; unseen = mean AUC on a generator left out of training; after_* = % "
