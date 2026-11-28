@@ -1,0 +1,21 @@
+date,label,chambers,kind,x
+2001-09-11,9/11 attacks,us_congress uk_commons,security,2001.6926762491444
+2003-03-20,Iraq war,uk_commons us_congress,security,2003.2135523613963
+2008-09-15,Lehman collapse / financial crisis,all,economy,2008.7063655030802
+2010-03-23,Affordable Care Act,us_congress,policy,2010.2217659137577
+2010-10-27,French pension reform (62),assemblee senat,policy,2010.8186173853526
+2011-11-12,Euro debt crisis: Monti govt.,italia,economy,2011.8624229979466
+2012-05-06,Hollande elected,assemblee senat,election,2012.3449691991786
+2015-01-07,Charlie Hebdo / Nov. attacks,assemblee senat,security,2015.0164271047229
+2015-09-01,EU migration crisis,italia assemblee senat,migration,2015.6652977412732
+2015-12-12,Paris climate agreement,all,climate,2015.9445585215606
+2016-06-23,Brexit referendum,uk_commons,europe,2016.476386036961
+2017-05-07,Macron elected,assemblee senat,election,2017.3449691991786
+2018-11-17,Gilets jaunes,assemblee senat,economy,2018.8761122518822
+2020-03-11,COVID-19 pandemic,all,health,2020.1916495550993
+2021-01-06,Capitol attack,us_congress,institutions,2021.0136892539356
+2022-02-24,Russia invades Ukraine,all,security,2022.1478439425052
+2022-11-30,ChatGPT released,all,technology,2022.911704312115
+2023-03-16,Pension reform via 49.3,assemblee senat,policy,2023.2026009582478
+2024-01-26,Farmers' protests,assemblee senat,economy,2024.0684462696784
+2024-06-09,Assemblée dissolved,assemblee senat,institutions,2024.438056125941

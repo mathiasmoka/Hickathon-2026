@@ -1,0 +1,6 @@
+source,we,you,negation,question share,contrast,obligation
+assemblee,0.851,0.867,0.768,0.986,0.907,0.59
+senat,0.911,0.888,0.528,0.969,0.897,0.524
+uk_commons,0.999,0.993,1.0,1.0,0.847,0.841
+us_congress,0.996,0.999,0.999,1.0,0.828,0.79
+italia,0.006,0.026,0.213,0.934,0.028,0.013

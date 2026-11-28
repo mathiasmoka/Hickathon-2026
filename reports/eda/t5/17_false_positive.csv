@@ -1,0 +1,15 @@
+,source,year,kind,rate z,rate ratio,words above trend,replicated,literature markers replicated
+0,italia,2020,never exposed (fake release date),-0.415,0.938,34,33,0
+1,italia,2021,never exposed (fake release date),-0.175,0.972,66,62,0
+2,italia,2022,never exposed (fake release date),0.295,1.052,45,43,0
+3,uk_commons,2017,never exposed (fake release date),0.581,1.039,4,2,0
+4,uk_commons,2018,never exposed (fake release date),-0.139,0.991,10,7,0
+5,uk_commons,2019,never exposed (fake release date),-2.363,0.85,17,13,0
+6,assemblee,2023,exposed (real ChatGPT),0.196,1.02,6,4,0
+7,assemblee,2024,exposed (real ChatGPT),1.081,1.131,22,22,0
+8,senat,2023,exposed (real ChatGPT),0.615,1.06,13,10,0
+9,senat,2024,exposed (real ChatGPT),-0.733,0.92,0,0,0
+10,senat,2025,exposed (real ChatGPT),1.947,1.212,2,0,0
+11,senat,2026,exposed (real ChatGPT),-0.185,0.976,5,5,0
+12,us_congress,2023,exposed (real ChatGPT),2.675,1.266,8,7,0
+13,us_congress,2024,exposed (real ChatGPT),10.4,2.218,10,9,3

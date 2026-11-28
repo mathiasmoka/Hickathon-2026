@@ -1,0 +1,11 @@
+,source,cue,variable,rate %,odds_ratio,ci_low,ci_high
+0,assemblee,interruption cue,arousal,2.41,1.807,1.676,1.958
+1,assemblee,interruption cue,valence,2.41,1.268,1.153,1.397
+2,assemblee,applause,arousal,1.73,1.991,1.828,2.207
+3,assemblee,applause,valence,1.73,1.449,1.288,1.644
+4,assemblee,exclamation mark,arousal,13.13,1.031,0.98,1.062
+5,assemblee,exclamation mark,valence,13.13,0.84,0.82,0.878
+6,senat,exclamation mark,arousal,18.38,1.425,1.37,1.49
+7,senat,exclamation mark,valence,18.38,0.98,0.945,1.036
+8,italia,exclamation mark,arousal,6.2,1.153,1.084,1.225
+9,italia,exclamation mark,valence,6.2,0.912,0.866,0.965

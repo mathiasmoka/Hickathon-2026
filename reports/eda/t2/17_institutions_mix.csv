@@ -1,0 +1,61 @@
+chamber,category,pct,dimension
+assemblee,short interjection / procedure,58.15605863400687,format
+assemblee,general debate,25.952162502400412,format
+assemblee,amendment debate,14.199756758486782,format
+assemblee,question to the government,1.692022105105938,format
+senat,short interjection / procedure,59.91347768068529,format
+senat,amendment debate,21.077439628083162,format
+senat,general debate,17.616546855494814,format
+senat,question to the government,1.3925358357367312,format
+us_house,general debate,44.944094526634444,format
+us_house,short interjection / procedure,28.55817587031883,format
+us_house,tribute / recognition,20.9315951369562,format
+us_house,amendment debate,5.5661344660905225,format
+us_senate,short interjection / procedure,42.498877077406796,format
+us_senate,general debate,35.99341218745321,format
+us_senate,amendment debate,15.399011828117981,format
+us_senate,tribute / recognition,6.10869890702201,format
+assemblee,none,87.8741971963215,theme
+assemblee,economie_emploi,3.008513452962639,theme
+assemblee,finances_publiques,2.3043932831203193,theme
+assemblee,sante_crise_sanitaire,1.525593701325026,theme
+assemblee,retraites_social,1.482919751637613,theme
+assemblee,climat_energie,1.1073889943883757,theme
+assemblee,international_defense,0.6529114302174238,theme
+assemblee,institutions_democratie,0.586766808201933,theme
+assemblee,europe_souverainete,0.5248895811551838,theme
+assemblee,numerique_ia_info,0.4779482364990291,theme
+assemblee,immigration_asile,0.4544775641709518,theme
+senat,none,88.76070767508932,theme
+senat,economie_emploi,2.5569282424346778,theme
+senat,finances_publiques,2.533252980930653,theme
+senat,retraites_social,1.5388919977616116,theme
+senat,sante_crise_sanitaire,1.4571047307477079,theme
+senat,institutions_democratie,0.9319443846584307,theme
+senat,climat_energie,0.7533037751280616,theme
+senat,immigration_asile,0.44337307907537343,theme
+senat,europe_souverainete,0.42185011407171447,theme
+senat,international_defense,0.32284447505488356,theme
+senat,numerique_ia_info,0.27979854504756574,theme
+us_house,none,77.58410233875298,theme
+us_house,international_defense,6.81607343391436,theme
+us_house,finances_publiques,4.199013720033201,theme
+us_house,sante_crise_sanitaire,3.5349836433767887,theme
+us_house,economie_emploi,2.997900493139983,theme
+us_house,retraites_social,2.1776280455055903,theme
+us_house,climat_energie,1.1132268932181046,theme
+us_house,immigration_asile,0.6591475025633514,theme
+us_house,numerique_ia_info,0.4345490942825057,theme
+us_house,institutions_democratie,0.4199013720033201,theme
+us_house,europe_souverainete,0.06347346320980421,theme
+us_senate,none,89.23491540649799,theme
+us_senate,finances_publiques,3.3013924240155714,theme
+us_senate,international_defense,2.747417278035634,theme
+us_senate,economie_emploi,1.3849378649498427,theme
+us_senate,sante_crise_sanitaire,1.3475071118430901,theme
+us_senate,retraites_social,0.7186704596496482,theme
+us_senate,climat_energie,0.5614612966012876,theme
+us_senate,immigration_asile,0.2620152717472676,theme
+us_senate,institutions_democratie,0.20961221739781402,theme
+us_senate,numerique_ia_info,0.15720916304836052,theme
+us_senate,europe_souverainete,0.07486150621350501,theme

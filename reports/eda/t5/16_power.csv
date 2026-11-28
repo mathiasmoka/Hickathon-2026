@@ -1,0 +1,11 @@
+,setup,source,target year,lambda,power at 0 (false alarm),minimum detectable share %
+0,placebo,assemblee,2019,1.0,0.0,30.0
+1,placebo,assemblee,2019,3.0,0.0,10.0
+2,placebo,senat,2019,1.0,0.0,25.0
+3,placebo,senat,2019,3.0,0.0,7.5
+4,placebo,us_congress,2019,1.0,0.0,
+5,placebo,us_congress,2019,3.0,0.0,20.0
+6,real,assemblee,2023,1.0,0.0,20.0
+7,real,assemblee,2023,3.0,0.0,6.0
+8,real,senat,2023,1.0,0.0,10.0
+9,real,senat,2023,3.0,0.0,4.0

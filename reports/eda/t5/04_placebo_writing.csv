@@ -1,0 +1,19 @@
+,source,feature,delta at ChatGPT,placebo p,n placebo dates
+0,assemblee,type_token_ratio,0.079,0.0,37
+1,assemblee,mean_word_length,0.102,0.054,37
+2,assemblee,mean_words_per_sentence,-0.003,0.919,37
+3,assemblee,comma_density,-0.01,0.757,37
+4,assemblee,en_hedging_density,-0.022,0.514,37
+5,assemblee,en_additive_density,0.049,0.135,37
+6,senat,type_token_ratio,0.018,0.703,37
+7,senat,mean_word_length,-0.049,0.324,37
+8,senat,mean_words_per_sentence,-0.009,0.784,37
+9,senat,comma_density,0.006,0.892,37
+10,senat,en_hedging_density,-0.016,0.649,37
+11,senat,en_additive_density,-0.002,1.0,37
+12,us_congress,type_token_ratio,-0.02,0.541,37
+13,us_congress,mean_word_length,-0.001,1.0,37
+14,us_congress,mean_words_per_sentence,-0.197,0.0,37
+15,us_congress,comma_density,0.007,0.919,37
+16,us_congress,en_hedging_density,-0.065,0.027,37
+17,us_congress,en_additive_density,-0.015,0.865,37

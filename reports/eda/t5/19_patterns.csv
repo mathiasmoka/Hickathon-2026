@@ -1,0 +1,100 @@
+,source,test,year,pattern,lang,count,ratio,z
+0,assemblee,real,2023,non seulement … mais,fr,139.0,1.17,1.043
+1,assemblee,real,2023,il ne s'agit pas seulement,fr,4.0,0.695,-0.374
+2,assemblee,real,2023,joue un rôle clé,fr,12.0,0.714,-1.003
+3,assemblee,real,2023,témoigne de,fr,20.0,1.695,1.368
+4,assemblee,real,2023,il est important de noter,fr,2.0,0.453,-0.729
+5,assemblee,real,2023,"phrase « En outre, … »",fr,627.0,1.043,0.48
+6,assemblee,real,2023,"liste de trois (a, b et c)",fr,1546.0,0.994,-0.092
+7,assemblee,real,2024,non seulement … mais,fr,50.0,1.049,0.239
+8,assemblee,real,2024,il ne s'agit pas seulement,fr,5.0,2.142,0.907
+9,assemblee,real,2024,joue un rôle clé,fr,5.0,0.675,-0.892
+10,assemblee,real,2024,témoigne de,fr,5.0,0.996,-0.008
+11,assemblee,real,2024,il est important de noter,fr,4.0,2.224,0.906
+12,assemblee,real,2024,"phrase « En outre, … »",fr,247.0,1.003,0.025
+13,assemblee,real,2024,"liste de trois (a, b et c)",fr,626.0,0.996,-0.049
+14,assemblee,placebo,2018,non seulement … mais,fr,140.0,0.91,-0.604
+15,assemblee,placebo,2018,il ne s'agit pas seulement,fr,5.0,0.888,-0.075
+16,assemblee,placebo,2018,joue un rôle clé,fr,11.0,1.142,0.158
+17,assemblee,placebo,2018,témoigne de,fr,8.0,0.799,-0.337
+18,assemblee,placebo,2018,il est important de noter,fr,2.0,0.504,-0.537
+19,assemblee,placebo,2018,"phrase « En outre, … »",fr,652.0,1.105,1.696
+20,assemblee,placebo,2018,"liste de trois (a, b et c)",fr,1773.0,1.002,0.023
+21,assemblee,placebo,2019,non seulement … mais,fr,90.0,0.779,-1.36
+22,assemblee,placebo,2019,il ne s'agit pas seulement,fr,5.0,1.301,0.164
+23,assemblee,placebo,2019,joue un rôle clé,fr,9.0,1.237,0.239
+24,assemblee,placebo,2019,témoigne de,fr,5.0,0.624,-0.616
+25,assemblee,placebo,2019,il est important de noter,fr,2.0,0.719,-0.249
+26,assemblee,placebo,2019,"phrase « En outre, … »",fr,503.0,1.172,2.379
+27,assemblee,placebo,2019,"liste de trois (a, b et c)",fr,1302.0,0.992,-0.074
+28,senat,real,2023,non seulement … mais,fr,63.0,1.15,0.524
+29,senat,real,2023,il ne s'agit pas seulement,fr,1.0,0.536,-0.37
+30,senat,real,2023,joue un rôle clé,fr,7.0,2.372,0.885
+31,senat,real,2023,témoigne de,fr,5.0,1.839,0.71
+32,senat,real,2023,il est important de noter,fr,3.0,1.579,0.458
+33,senat,real,2023,"phrase « En outre, … »",fr,372.0,1.002,0.022
+34,senat,real,2023,"liste de trois (a, b et c)",fr,2912.0,0.838,-2.379
+35,senat,real,2024,non seulement … mais,fr,29.0,0.957,-0.132
+36,senat,real,2024,il ne s'agit pas seulement,fr,2.0,2.011,0.51
+37,senat,real,2024,joue un rôle clé,fr,5.0,3.252,1.066
+38,senat,real,2024,témoigne de,fr,1.0,0.694,-0.246
+39,senat,real,2024,il est important de noter,fr,3.0,2.855,0.949
+40,senat,real,2024,"phrase « En outre, … »",fr,217.0,1.014,0.121
+41,senat,real,2024,"liste de trois (a, b et c)",fr,1510.0,0.705,-4.271
+42,senat,real,2025,non seulement … mais,fr,94.0,1.878,2.38
+43,senat,real,2025,il ne s'agit pas seulement,fr,2.0,1.272,0.152
+44,senat,real,2025,joue un rôle clé,fr,20.0,8.461,2.836
+45,senat,real,2025,témoigne de,fr,9.0,3.971,1.679
+46,senat,real,2025,il est important de noter,fr,2.0,1.154,0.112
+47,senat,real,2025,"phrase « En outre, … »",fr,367.0,0.995,-0.042
+48,senat,real,2025,"liste de trois (a, b et c)",fr,3124.0,0.793,-2.991
+49,senat,placebo,2018,non seulement … mais,fr,68.0,1.018,0.083
+50,senat,placebo,2018,il ne s'agit pas seulement,fr,3.0,0.994,-0.007
+51,senat,placebo,2018,joue un rôle clé,fr,3.0,1.108,0.09
+52,senat,placebo,2018,témoigne de,fr,6.0,1.993,0.763
+53,senat,placebo,2018,il est important de noter,fr,2.0,0.482,-0.943
+54,senat,placebo,2018,"phrase « En outre, … »",fr,313.0,0.773,-2.577
+55,senat,placebo,2018,"liste de trois (a, b et c)",fr,2083.0,1.047,0.386
+56,senat,placebo,2019,non seulement … mais,fr,46.0,0.708,-1.309
+57,senat,placebo,2019,il ne s'agit pas seulement,fr,1.0,0.354,-0.728
+58,senat,placebo,2019,joue un rôle clé,fr,6.0,2.774,0.982
+59,senat,placebo,2019,témoigne de,fr,2.0,0.734,-0.199
+60,senat,placebo,2019,il est important de noter,fr,3.0,0.626,-0.685
+61,senat,placebo,2019,"phrase « En outre, … »",fr,342.0,0.815,-2.001
+62,senat,placebo,2019,"liste de trois (a, b et c)",fr,2526.0,1.214,1.671
+63,us_congress,real,2023,not only … but,en,141.0,1.232,1.792
+64,us_congress,real,2023,not just … but,en,45.0,1.266,0.903
+65,us_congress,real,2023,"it's not X, it's Y",en,4.0,0.668,-0.673
+66,us_congress,real,2023,plays a crucial role,en,36.0,1.25,0.921
+67,us_congress,real,2023,a testament to,en,53.0,2.535,3.214
+68,us_congress,real,2023,it is important to note,en,3.0,1.017,0.02
+69,us_congress,real,2023,"sentence starts Moreover, …",en,116.0,1.228,1.308
+70,us_congress,real,2023,in today's …,en,5.0,0.764,-0.334
+71,us_congress,real,2023,"list of three (a, b, and c)",en,1931.0,1.016,0.335
+72,us_congress,real,2024,not only … but,en,136.0,1.39,2.624
+73,us_congress,real,2024,not just … but,en,52.0,1.588,1.806
+74,us_congress,real,2024,"it's not X, it's Y",en,5.0,0.917,-0.148
+75,us_congress,real,2024,plays a crucial role,en,47.0,1.741,2.372
+76,us_congress,real,2024,a testament to,en,122.0,6.772,8.055
+77,us_congress,real,2024,it is important to note,en,6.0,3.006,1.326
+78,us_congress,real,2024,"sentence starts Moreover, …",en,141.0,1.659,3.286
+79,us_congress,real,2024,in today's …,en,6.0,1.068,0.082
+80,us_congress,real,2024,"list of three (a, b, and c)",en,2046.0,1.148,2.966
+81,us_congress,placebo,2018,not only … but,en,149.0,0.828,-2.155
+82,us_congress,placebo,2018,not just … but,en,36.0,1.144,0.41
+83,us_congress,placebo,2018,"it's not X, it's Y",en,4.0,0.567,-0.648
+84,us_congress,placebo,2018,plays a crucial role,en,31.0,1.199,0.79
+85,us_congress,placebo,2018,a testament to,en,29.0,0.801,-0.868
+86,us_congress,placebo,2018,it is important to note,en,9.0,1.074,0.158
+87,us_congress,placebo,2018,"sentence starts Moreover, …",en,109.0,0.91,-0.73
+88,us_congress,placebo,2018,in today's …,en,5.0,0.551,-1.273
+89,us_congress,placebo,2018,"list of three (a, b, and c)",en,1754.0,0.973,-0.448
+90,us_congress,placebo,2019,not only … but,en,156.0,0.841,-1.942
+91,us_congress,placebo,2019,not just … but,en,46.0,1.479,1.193
+92,us_congress,placebo,2019,"it's not X, it's Y",en,9.0,1.291,0.358
+93,us_congress,placebo,2019,plays a crucial role,en,23.0,0.845,-0.687
+94,us_congress,placebo,2019,a testament to,en,20.0,0.501,-2.371
+95,us_congress,placebo,2019,it is important to note,en,4.0,0.466,-1.303
+96,us_congress,placebo,2019,"sentence starts Moreover, …",en,108.0,0.843,-1.289
+97,us_congress,placebo,2019,in today's …,en,7.0,0.842,-0.355
+98,us_congress,placebo,2019,"list of three (a, b, and c)",en,1795.0,0.933,-1.077

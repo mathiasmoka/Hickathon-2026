@@ -1,0 +1,11 @@
+,source,axis,early,late,total,composition,within
+0,assemblee,valence,≤2014,≥2019,0.472,0.267,0.205
+1,assemblee,arousal,≤2014,≥2019,3.024,0.027,2.998
+2,senat,valence,≤2007,≥2016,4.597,0.33,4.267
+3,senat,arousal,≤2007,≥2016,2.566,0.146,2.421
+4,uk_commons,valence,≤2000,≥2011,3.011,-0.022,3.033
+5,uk_commons,arousal,≤2000,≥2011,6.709,0.144,6.565
+6,us_congress,valence,≤2001,≥2010,4.149,-0.175,4.324
+7,us_congress,arousal,≤2001,≥2010,4.398,1.166,3.231
+8,italia,valence,≤2011,≥2016,3.914,0.09,3.824
+9,italia,arousal,≤2011,≥2016,-2.031,0.039,-2.07

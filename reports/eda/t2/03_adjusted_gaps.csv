@@ -1,0 +1,17 @@
+,axis,kind,source,coef,ci_low,ci_high
+0,valence,raw,assemblee,-11.388,-11.905,-10.87
+1,valence,raw,italia,-6.332,-6.779,-5.886
+2,valence,raw,senat,-13.565,-14.092,-13.038
+3,valence,raw,us_congress,5.83,5.355,6.304
+4,valence,adjusted,assemblee,-13.575,-14.16,-12.991
+5,valence,adjusted,italia,-8.203,-8.717,-7.689
+6,valence,adjusted,senat,-14.66,-15.242,-14.078
+7,valence,adjusted,us_congress,6.093,5.59,6.597
+8,arousal,raw,assemblee,-2.379,-2.788,-1.97
+9,arousal,raw,italia,3.087,2.73,3.443
+10,arousal,raw,senat,-10.757,-11.192,-10.323
+11,arousal,raw,us_congress,2.108,1.745,2.471
+12,arousal,adjusted,assemblee,-4.18,-4.636,-3.723
+13,arousal,adjusted,italia,2.861,2.451,3.27
+14,arousal,adjusted,senat,-11.437,-11.896,-10.978
+15,arousal,adjusted,us_congress,2.223,1.838,2.607

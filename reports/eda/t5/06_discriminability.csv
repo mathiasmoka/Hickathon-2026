@@ -1,0 +1,4 @@
+,source,AUC at ChatGPT,placebo AUC median,placebo AUC max,placebo p
+0,assemblee,0.561,0.561,0.623,0.529
+1,senat,0.578,0.561,0.59,0.118
+2,us_congress,0.619,0.576,0.642,0.059

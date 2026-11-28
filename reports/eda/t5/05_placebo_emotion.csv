@@ -1,0 +1,7 @@
+,source,feature,delta at ChatGPT,placebo p,n placebo dates
+0,assemblee,nrc_V_mean,-0.007,0.946,37
+1,assemblee,nrc_A_mean,0.039,0.568,37
+2,senat,nrc_V_mean,0.037,0.405,37
+3,senat,nrc_A_mean,0.015,0.73,37
+4,us_congress,nrc_V_mean,0.02,0.946,37
+5,us_congress,nrc_A_mean,0.023,0.838,37
