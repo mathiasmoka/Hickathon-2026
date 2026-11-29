@@ -4,261 +4,250 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legislatures & Generative AI</title>
-<meta name="description" content="Hi!ckathon #7 · Track 5. Has the spread of generative AI changed parliamentary speech in France and the US Congress, and how can an AI-written speech be detected?">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="description" content="Hi!ckathon #7 · Track 5 report. Has the spread of generative AI changed parliamentary speech in France and the US Congress, and how can an AI-written speech be detected?">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315171c'/%3E%3Cpath d='M6 22h20M8 22V12m5 10V12m6 10V12m5 10V12M5 12l11-6 11 6z' stroke='%23eda100' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230969da'/%3E%3Cpath d='M6 22h20M8 22V12m5 10V12m6 10V12m5 10V12M5 12l11-6 11 6z' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 </head>
 <body>
-<nav class="top" aria-label="Sections">
-  <div class="wrap">
-    <a class="brand" href="#top">Legislatures &amp; GenAI</a>
-    <a class="l" href="#data">Data</a>
-    <a class="l" href="#words">Words</a>
-    <a class="l" href="#trend">Trend test</a>
-    <a class="l" href="#themes">Themes</a>
-    <a class="l" href="#patterns">Sentences</a>
-    <a class="l" href="#controls">Controls</a>
-    <a class="l" href="#detector">Detector</a>
-    <a class="l" href="#limits">Limits</a>
-    <a class="l" href="#figures">All figures</a>
-    <span class="sp"></span>
-    <button class="theme-btn" id="theme" type="button" aria-label="Toggle dark mode">◐ Theme</button>
-  </div>
-</nav>
+<div class="topbar"><button class="btn" id="nav-open" type="button" aria-label="Open the page list">☰ Pages</button><b id="topbar-title">Track 5 report</b></div>
 
-<header class="hero wrap" id="top">
-  <div class="kicker">Hi!ckathon #7 · AI &amp; Democracy · Track 5</div>
-  <h1>Did ChatGPT walk into the chamber?</h1>
-  <p class="lede">Has the spread of generative AI changed how lawmakers speak? And how could anyone tell whether
-    a speech was written by an AI? We read <b class="num" id="n-speeches">551,850</b> speeches from the French
-    Assemblée nationale, the Sénat and the US Congress since 2010. We looked for traces at the level of whole
-    chambers, then trained detectors on AI rewrites of real speeches.</p>
+<aside class="side" id="side" aria-label="Pages">
+  <div class="brand"><a href="#overview">Track 5 report</a><small>Hi!ckathon #7 · Legislatures &amp; generative AI</small></div>
+  <nav id="nav"></nav>
+  <div class="foot"><button class="btn" id="theme" type="button">◐ Theme</button><span id="gen-side"></span></div>
+</aside>
+
+<main id="main">
+
+<!-- ============================================================ OVERVIEW -->
+<article class="page" id="overview" data-title="Overview" data-group="Report">
+  <h1>Legislatures &amp; generative AI: did ChatGPT walk into the chamber?</h1>
+  <div class="meta" id="meta"></div>
+  <h2 style="border-top:0;padding-top:0;margin-top:0">Setup</h2>
+  <p class="lead">The organisers asked: <i>"Has the spread of generative AI had an impact? How can a discourse made by AI be
+    detected?"</i> We answer at two levels. First, we look for population-level traces in every speech since 2010,
+    each test with its own control. Second, we use speech-level detectors, from label-free baselines to classifiers
+    trained on AI rewrites of real speeches.</p>
+  <div class="fig flush" data-png="setup"><div class="hd"><h3>Study design</h3></div><div class="bd"><div class="scroll-x"><table class="t kv" id="setup-tbl"></table></div></div></div>
+
+  <h2>Key numbers</h2>
   <div class="stats" id="stats"></div>
-  <div class="answer">
-    <div><b>US Congress: yes, in its written statements.</b> In 2024, LLM-typical vocabulary
-      (<i>unwavering</i>, <i>a testament to</i>, <i>crucial</i>…) runs at about twice its pre-ChatGPT trend. The rise
-      holds after removing copy-pasted templates, holds within every theme, shows up in the sentence patterns
-      too, and is concentrated in tributes and recognitions.</div>
-    <div><b>France: no detectable trace.</b> The words that rise are the legislative agenda (end-of-life bill, farm
-      protests), not chatbot style. Our power test puts a bound on it: if more than about 5&nbsp;% of speeches had been
-      drafted with chatbot-like intensity, we would have seen it.</div>
+  <div class="callouts">
+    <div class="callout us"><b>US Congress: yes, in its written statements.</b> In 2024, LLM-typical vocabulary (<i>unwavering</i>,
+      <i>a testament to</i>, <i>crucial</i>…) runs at about twice its pre-ChatGPT trend. The rise holds after removing copy-pasted
+      templates, holds within every theme and shows up in the sentence patterns too. Every detector agrees, and the rise is
+      concentrated in tributes and recognitions.</div>
+    <div class="callout fr"><b>France: no detectable trace.</b> The words that rise are the legislative agenda (end-of-life bill,
+      farm protests), not chatbot style. The power test sets a bound: if more than about 5&nbsp;% of speeches had been
+      drafted with chatbot-like intensity, we would have seen it. One exception to watch: the first TF-IDF detector flags about
+      twice as many Assemblée speeches after 2023, while the label-free lexicon threshold does not move (see <a href="#detectors">Detectors compared</a>).</div>
   </div>
-  <p class="small" style="margin-top:22px">Every number on this page describes a chamber or a group of speeches.
-    None of them is a judgement about one speech or one member (rules, art. 7 bis).</p>
-</header>
+  <h2>Takeaways</h2>
+  <ul class="clean" id="takeaways">
+    <li><b>The method does not invent effects.</b> UK Commons and Italy, given a fake release date, show no excess of LLM markers.</li>
+    <li><b>It is the wording, not the subject.</b> Holding the 2019–22 theme mix fixed leaves the US ratio unchanged (×1.74 → ×1.72).</li>
+    <li><b>Several detectors, one US picture.</b> A lexicon threshold, an unsupervised Poisson mixture and a supervised TF-IDF detector were built independently, and all three rise in the US Congress in 2023–24, about ×2.3 to ×3.7. In France they disagree: only TF-IDF v0 rises, in the Assemblée.</li>
+    <li><b>Emotion did not change.</b> Valence and arousal do not break at ChatGPT any more than at 37 random placebo dates.</li>
+    <li><b>Never a verdict on a person.</b> Every number is a share of speeches by chamber, period, theme or genre (rules, art. 7 bis).</li>
+  </ul>
+</article>
 
-<main>
-<section class="s wrap" id="data">
-  <div class="kicker">0 · The data</div>
-  <h2>Who can answer the question?</h2>
-  <div class="prose"><p>ChatGPT was released on 30 November 2022. Only three chambers in the dataset continue well after
-    that date. The UK Commons series ends in 2019 and the Italian one in 2022, so we use them as
-    <b>never-exposed controls</b>: a good test should find nothing there.</p></div>
-  <div class="card">
-    <div class="chart" id="ch-coverage"></div>
-    <p class="cap">Speeches per year in the extended study (train and test splits together). Shaded area: after ChatGPT;
-      dotted lines: releases of ChatGPT, GPT-4 and GPT-4o.</p>
-  </div>
-</section>
+<!-- ================================================================ DATA -->
+<article class="page" id="data" data-title="Data & coverage" data-group="Report" hidden>
+  <h1>Data &amp; coverage</h1>
+  <div class="meta">Who can answer the question? ChatGPT was released on 30 November 2022.</div>
+  <p class="prose">Only three chambers continue well after the release. The UK Commons series ends in 2019 and the Italian one
+    in 2022, so they serve as <b>never-exposed controls</b>: a sound test must find nothing there.</p>
+  <div class="fig"><div class="hd"><h3>Speeches per year</h3><button class="btn png" type="button">Copy PNG</button></div><div class="bd"><div class="chart" id="ch-coverage"></div></div>
+    <p class="cap">Train and test splits together. Shaded area: after ChatGPT. Dotted lines: releases of ChatGPT, GPT-4 and GPT-4o.</p></div>
+  <div class="fig flush"><div class="hd"><h3>Chambers in the study</h3></div><div class="bd"><div class="scroll-x"><table class="t" id="chambers-tbl"></table></div></div></div>
+</article>
 
-<section class="s wrap" id="words">
-  <div class="kicker">1 · Vocabulary</div>
-  <h2>Which words moved after November 2022?</h2>
-  <div class="prose"><p>Language models over-use some words. In scientific abstracts, after ChatGPT, <i>delve</i>,
-    <i>pivotal</i> and <i>underscore</i> suddenly became much more common (Kobak et al., 2025). We fixed lists of such
-    <b>marker words</b> from the literature <i>before</i> looking at our data: English from the papers, French as our
-    own translation, which is only a hypothesis. Then we counted them.</p></div>
+<!-- =========================================================== VOCABULARY -->
+<article class="page" id="vocabulary" data-title="Vocabulary" data-group="Population-level traces" hidden>
+  <h1>Which words moved after November 2022?</h1>
+  <div class="meta">Marker words fixed from the literature <i>before</i> looking at the data (Kobak et al. 2025; Liang et al. 2024).</div>
+  <p class="prose">Language models over-use some words: <i>delve</i>, <i>pivotal</i>, <i>underscore</i>, <i>unwavering</i>.
+    The English list comes from published studies. The French list is our own translation, so it is only a hypothesis.</p>
+  <div class="fig"><div class="hd"><h3>Word explorer</h3><div class="ctl"><select id="word-sel" aria-label="Marker word"></select></div><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="chart" id="ch-word"></div></div>
+    <p class="cap"><span id="word-note"></span>Occurrences per million words, per year. <i>critical</i> and <i>important</i> are control words: ordinary vocabulary that should not move.</p></div>
+  <div class="fig"><div class="hd"><h3>Ratio after / before, every marker word</h3>
+      <div class="seg" id="vocab-lang" role="group" aria-label="Language"><button type="button" data-v="en" aria-pressed="true">English</button><button type="button" data-v="fr" aria-pressed="false">French</button></div></div>
+    <div class="bd"><div class="bars" id="vocab-bars"></div></div>
+    <p class="cap">Frequency per 100,000 words, 2023 and after vs 2019–22 (first analysis, 15&nbsp;% sample). Tick = ×1. Some rises
+      follow events: "unwavering support" comes up in the 2023–24 debates on Israel and Ukraine. That is why the trend test uses the whole set.</p></div>
+  <div class="fig"><div class="hd"><h3>LLM-marker index</h3>
+      <div class="seg" id="mi-mode" role="group" aria-label="Counting"><button type="button" data-v="all" aria-pressed="true">All speeches</button><button type="button" data-v="dedup" aria-pressed="false">Templates once</button></div><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="chart" id="ch-index"></div></div>
+    <p class="cap">Rate of the whole marker set per half-year, with the 2016–21 mean set to 100. The US Congress more than doubles in 2024.
+      Counting each recurring template once barely changes this, so no single boilerplate text drives it.</p></div>
+</article>
 
-  <div class="card">
-    <h3>Word explorer</h3>
-    <div class="controls">
-      <span class="lab">Word</span>
-      <select id="word-sel" aria-label="Choose a marker word"></select>
-      <span class="small" id="word-note"></span>
-    </div>
-    <div class="chart" id="ch-word"></div>
-    <p class="cap">Occurrences per million words, per year. <i>critical</i> and <i>important</i> (EN) and
-      <i>important</i> (FR) are control words: ordinary vocabulary that should not move.</p>
-  </div>
+<!-- =============================================================== TREND -->
+<article class="page" id="trend" data-title="Trend test" data-group="Population-level traces" hidden>
+  <h1>Each year against its own trend</h1>
+  <div class="meta">Linear 2015–22 trend of the marker rate per chamber; 95&nbsp;% intervals include counting noise and trend uncertainty.</div>
+  <div class="fig"><div class="hd"><h3>Event study: ratio to trend</h3><div class="ctl" id="es-chips"></div><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="chart" id="ch-event"></div></div>
+    <p class="cap">1 = on trend. Open circles: years used to fit the trend, which show the ordinary scatter. Filled: tested years. Whiskers: 95&nbsp;% interval.</p></div>
+  <div class="fig flush"><div class="hd"><h3>Marker set vs trend, tested years</h3></div><div class="bd"><div class="scroll-x" id="excess-tbl"></div></div>
+    <p class="cap" style="padding-top:12px">Rate ratio and z-score of the whole marker set, and the excess share of speeches containing a marker.
+      "Placebo" tests a fake break (2012–17 trend tested on 2018–19). "Templates once" counts each copy-paste template once.</p></div>
+</article>
 
-  <div class="card">
-    <h3>Ratio after / before, every marker word</h3>
-    <div class="controls">
-      <div class="seg" id="vocab-lang" role="group" aria-label="Language">
-        <button type="button" data-v="en" aria-pressed="true">English · US Congress</button>
-        <button type="button" data-v="fr" aria-pressed="false">French · Assemblée + Sénat</button>
-      </div>
-    </div>
-    <div class="bars" id="vocab-bars"></div>
-    <p class="cap">Frequency per 100,000 words in 2023 and after, divided by 2019–22 (first analysis, 15&nbsp;% sample).
-      The vertical tick is ×1, no change. Some rises follow events: "unwavering support" comes up in the 2023–24 debates
-      on Israel and Ukraine. A single word proves nothing, which is why the next test uses the whole set against its own trend.</p>
-  </div>
+<!-- ============================================================== THEMES -->
+<article class="page" id="themes" data-title="Map of themes" data-group="Population-level traces" hidden>
+  <h1>Map of themes × chambers</h1>
+  <div class="meta">Is the rise about the subject or about the wording? Each speech is assigned to one of ten policy themes using the organisers' dictionary.</div>
+  <div class="fig"><div class="hd"><h3>Change after ChatGPT, within each theme</h3>
+      <div class="ctl"><span class="lab">Measure</span><select id="theme-measure" aria-label="Measure"></select></div></div>
+    <div class="bd"><div class="heat" id="heat"></div>
+      <div class="scale"><span>×0.4</span><span class="g"></span><span>×2.5</span><span>· pale = no change</span></div>
+      <div class="detail" id="heat-detail">Click a cell for details.</div></div>
+    <p class="cap" id="theme-cap"></p></div>
+</article>
 
-  <div class="card">
-    <h3>The LLM-marker index</h3>
-    <div class="controls">
-      <div class="seg" id="mi-mode" role="group" aria-label="Counting">
-        <button type="button" data-v="all" aria-pressed="true">All speeches</button>
-        <button type="button" data-v="dedup" aria-pressed="false">Copy-paste templates counted once</button>
-      </div>
-    </div>
-    <div class="chart" id="ch-index"></div>
-    <p class="cap">Rate of the whole marker set per half-year, indexed so that the 2016–21 mean is 100. The US Congress
-      more than doubles in 2024. Counting every recurring template once barely changes that, so it is not one
-      press-release boilerplate repeated a thousand times.</p>
-  </div>
-</section>
+<!-- ============================================================ PATTERNS -->
+<article class="page" id="sentences" data-title="Sentence patterns" data-group="Population-level traces" hidden>
+  <h1>LLM sentence patterns</h1>
+  <div class="meta">An independent check: none of these constructions is in the word lists. The generic "list of three" serves as a control.</div>
+  <div class="fig"><div class="hd"><h3>Pattern rate vs trend</h3><div class="seg" id="pat-src" role="group" aria-label="Chamber"></div><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="chart" id="ch-pat"></div><div class="legend" id="pat-legend"></div></div>
+    <p class="cap">Ratio of each pattern's rate to its trend (log scale). Filled = real years after ChatGPT (darker = latest). Open = placebo years
+      2018–19. Hover for counts and z-scores.</p></div>
+</article>
 
-<section class="s wrap" id="trend">
-  <div class="kicker">2 · Is it more than noise?</div>
-  <h2>Each year against its own trend</h2>
-  <div class="prose"><p>Language drifts anyway. We therefore fit the 2015–22 linear trend of the marker rate in each chamber
-    and ask how far each year falls from it, with a 95&nbsp;% interval that includes both counting noise and the
-    uncertainty of the trend. The fitted years show what ordinary scatter looks like.</p></div>
-  <div class="card">
-    <div class="controls" id="es-chips"></div>
-    <div class="chart" id="ch-event"></div>
-    <p class="cap" id="es-cap">Ratio of the observed marker rate to the 2015–22 trend (1 = on trend). Open circles: years
-      used to fit the trend. Filled: years tested. Whiskers: 95&nbsp;% interval.</p>
-  </div>
-</section>
-
-<section class="s wrap" id="themes">
-  <div class="kicker">3 · Map of themes</div>
-  <h2>Is it the subject, or the wording?</h2>
-  <div class="prose"><p>If the US rise only came from new topics (say, more speeches on foreign policy), it would not be
-    about AI. We assigned each speech to one of ten policy themes using the organisers' theme dictionary, then
-    measured the marker-rate ratio <b>within each theme</b>. Click a cell for details.</p></div>
-  <div class="card">
-    <div class="controls" id="theme-ctl">
-      <div class="seg" id="theme-mode" role="group" aria-label="Measure">
-        <button type="button" data-v="markers" aria-pressed="true">LLM-marker rate, 2023+ vs 2019–22</button>
-        <button type="button" data-v="detector" aria-pressed="false" id="theme-det-btn">Detector: % flagged after vs before</button>
-      </div>
-    </div>
-    <div class="heat" id="heat"></div>
-    <div class="scale"><span id="scale-lo">×0.5</span><span class="g"></span><span id="scale-hi">×2.5</span><span id="scale-note">· white = no change</span></div>
-    <div class="detail" id="heat-detail">Click a cell.</div>
-    <p class="cap" id="theme-cap"></p>
-  </div>
-</section>
-
-<section class="s wrap" id="patterns">
-  <div class="kicker">4 · Sentences</div>
-  <h2>LLM sentence patterns, an independent check</h2>
-  <div class="prose"><p>Chatbots also have favourite constructions: <i>"not only … but"</i>, <i>"plays a crucial role"</i>,
-    <i>"a testament to"</i>, sentences opening with <i>"Moreover,"</i>. None of these is in the word lists above, so
-    they give a separate test. The generic "list of three" serves as a control.</p></div>
-  <div class="card">
-    <div class="controls">
-      <div class="seg" id="pat-src" role="group" aria-label="Chamber"></div>
-    </div>
-    <div class="chart" id="ch-pat"></div>
-    <div class="legend" id="pat-legend"></div>
-    <p class="cap">Ratio of each pattern's rate to its trend, per year; filled = real years after ChatGPT, open = placebo
-      years (2018–19, nothing should happen). Hover for the count and z-score.</p>
-  </div>
-</section>
-
-<section class="s wrap" id="controls">
-  <div class="kicker">5 · Robustness</div>
-  <h2>Does the method invent effects, and would it have seen one?</h2>
+<!-- ========================================================== ROBUSTNESS -->
+<article class="page" id="robustness" data-title="Robustness" data-group="Population-level traces" hidden>
+  <h1>Does the method invent effects, and would it have seen one?</h1>
+  <div class="meta">False-alarm controls, statistical power, genre composition and what did not change.</div>
   <div class="grid2">
-    <div class="card">
-      <h3>False alarms: chambers that never saw ChatGPT</h3>
-      <div class="chart" id="ch-fp"></div>
-      <p class="cap">The same trend test (z-score of the marker rate), applied with a <b>fake release date</b> to the UK Commons
-        (2016) and Italy (2019), next to the real chambers. Only US Congress 2024 combines a large z with a priori marker
-        words among the words that rose. The dashed lines are at |z|&nbsp;=&nbsp;2.</p>
-    </div>
-    <div class="card">
-      <h3>Power: how much AI would we have seen?</h3>
-      <div id="power"></div>
-      <p class="cap">We injected Poisson(λ × words / 1,000) marker words into a random share of one year's speeches and reran
-        the test 200 times. λ&nbsp;=&nbsp;3 is what our own AI rewrites add. The table gives the smallest share of speeches
-        that the test flags 80&nbsp;% of the time.</p>
-    </div>
+    <div class="fig"><div class="hd"><h3>False alarms: never-exposed chambers</h3><button class="btn png" type="button">Copy PNG</button></div><div class="bd"><div class="chart" id="ch-fp"></div></div>
+      <p class="cap">z-score of the marker rate. The UK Commons and Italy are tested with a <b>fake release date</b>. Dashed lines: |z| = 2. Only US 2024
+        combines a large z with LLM markers among the words that rose (hover a dot).</p></div>
+    <div class="fig flush"><div class="hd"><h3>Power: smallest detectable AI share</h3></div><div class="bd" id="power"></div>
+      <p class="cap" style="padding-top:12px">We injected Poisson(λ × words / 1,000) markers into a random share of one year's speeches and ran the test 200 times.
+        λ = 3 is what our AI rewrites add. Each cell is the smallest share flagged 80&nbsp;% of the time.</p></div>
   </div>
   <div class="grid2" style="margin-top:18px">
-    <div class="card">
-      <h3>Tributes vs other speeches (US)</h3>
-      <div id="tributes"></div>
-      <p class="cap">Share of speeches containing a marker, before and after ChatGPT. The rise is strongest in written
-        tributes and recognitions, which staff often draft, and it survives counting templates once.</p>
-    </div>
-    <div class="card">
-      <h3>What did <i>not</i> change</h3>
-      <div id="nochange"></div>
-      <p class="cap">Emotion (valence and arousal from the NRC-VAD lexicon) and overall style do not break at ChatGPT any
-        more than at 37 random placebo dates. A style-only classifier dates speeches no better at ChatGPT than at
-        ordinary dates.</p>
-    </div>
+    <div class="fig"><div class="hd"><h3>Tributes vs other speeches (US)</h3></div><div class="bd" id="tributes"></div>
+      <p class="cap">Share of speeches with a marker, before and after ChatGPT. Written tributes, which staff often draft, rise most, even with templates counted once.</p></div>
+    <div class="fig flush"><div class="hd"><h3>What did not change</h3></div><div class="bd" id="nochange"></div>
+      <p class="cap" style="padding-top:12px">p = share of 37 placebo dates with a change at least as large as at ChatGPT. A style-only classifier
+        dates speeches no better at ChatGPT than at ordinary dates.</p></div>
   </div>
-</section>
+  <div class="fig"><div class="hd"><h3>Homogenisation? Pairwise similarity of speeches</h3><button class="btn png" type="button">Copy PNG</button></div><div class="bd"><div class="chart" id="ch-homog"></div></div>
+    <p class="cap">Mean pairwise TF-IDF cosine of speeches within each half-year (2016–21 = 100). If AI drafting made speeches alike, the line would rise.
+      It stays within its pre-2022 swings.</p></div>
+</article>
 
-<section class="s wrap" id="detector">
-  <div class="kicker">6 · Speech level</div>
-  <h2>Training a detector on AI rewrites of real speeches</h2>
-  <div class="prose"><p>Nobody labelled which speeches were written with AI, so we built the labels ourselves. Open
-    language models rewrite real speeches given <b>before 2022</b>, which no chatbot could have touched. A classifier
-    then learns to separate each original from its own AI version. Because both texts share the same topic, it can
-    only learn the <b>style</b>.</p></div>
+<!-- ======================================================= DETECTORS COMPARED -->
+<article class="page" id="detectors" data-title="Detectors compared" data-group="Speech-level detection" hidden>
+  <h1>Detectors compared</h1>
+  <div class="meta" id="det-meta">Every detector, on the same scale: the share of speeches it flags, with a 1&nbsp;% false-positive rate set before ChatGPT.</div>
+  <p class="prose">No speech comes labelled as AI-written, so no single detector can be trusted on its own. We build several
+    that rest on different assumptions. Some need no labels at all; others learn from synthetic AI rewrites. A real effect
+    should show up in all of them, in the same chambers and the same periods.</p>
+  <div class="fig flush"><div class="hd"><h3>Catalogue</h3></div><div class="bd"><div class="scroll-x" id="catalog"></div></div></div>
+  <div class="fig"><div class="hd"><h3>Share of speeches flagged, per half-year</h3><div class="seg" id="cmp-src" role="group" aria-label="Chamber"></div><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="ctl" id="cmp-chips" style="margin-bottom:10px"></div><div class="chart" id="ch-cmp"></div></div>
+    <p class="cap">Each detector's threshold flags 1&nbsp;% of pre-ChatGPT speeches (dashed line). The Poisson mixture shows the share with P(AI)&nbsp;&gt;&nbsp;0.5, and its
+      floor is the pre-release level. Hover for values. In the Assemblée, the TF-IDF v0 detector rises (about ×2) while the lexicon threshold
+      does not. v0 was trained on a single small generator and has no unseen-generator test. It may also be picking up the change of legislature in June 2022
+      (new members, new styles), so we treat that rise as unconfirmed.</p></div>
+  <div class="fig flush"><div class="hd"><h3>Before vs after, every detector × chamber</h3></div><div class="bd"><div class="scroll-x" id="cmp-tbl"></div></div>
+    <p class="cap" style="padding-top:12px">Mean % flagged in 2019 – mid-2022 vs 2023 and after. Ratio &gt; 1 = more AI-like speeches after ChatGPT.</p></div>
+  <div class="grid2">
+    <div class="fig flush"><div class="hd"><h3>Do the label-free detectors agree? (US test split)</h3></div><div class="bd" id="agree"></div></div>
+    <div class="fig flush"><div class="hd"><h3>Poisson mixture fits</h3></div><div class="bd" id="mixfits"></div>
+      <p class="cap" style="padding-top:12px">α = estimated share of AI-assisted speeches in the period. The placebo (no ChatGPT yet) gives the scale of ordinary drift.</p></div>
+  </div>
+</article>
+
+<!-- ===================================================== TRAINED DETECTORS -->
+<article class="page" id="trained" data-title="Trained detectors" data-group="Speech-level detection" hidden>
+  <h1>Trained detectors: learning from AI rewrites</h1>
+  <div class="meta">Labels we build ourselves: open LLMs rewrite real speeches from before 2022, and a classifier learns to tell each original from its AI version.</div>
   <div class="pipe">
-    <div><b>Sample originals</b>Real Assemblée, Sénat and US Congress speeches from before 2022, in English and French.</div>
-    <div><b>Generate AI versions</b>Three tasks: <i>rewrite</i>, <i>polish</i> (a light edit, the hardest case) and <i>draft</i> from notes. Open models: Qwen 0.5B–7B, Phi-3.5, Mistral, Llama.</div>
-    <div><b>Train detectors</b>TF-IDF + logistic regression, or a frozen or fine-tuned transformer. Folds are split by speech.</div>
-    <div><b>Test on an unseen LLM</b>Leave one generator out: how well does the detector do on a model it never saw?</div>
-    <div><b>Apply at 1&nbsp;% false positives</b>The threshold is set on held-out 2016–21 speeches. We report the share flagged per chamber and half-year.</div>
+    <div><b>Sample originals</b>Real speeches from before 2022 (Assemblée, Sénat, US Congress), English and French.</div>
+    <div><b>Generate AI versions</b><i>rewrite</i>, <i>polish</i> (light edit, the hardest case) or <i>draft</i> from notes, with several open LLMs.</div>
+    <div><b>Train detectors</b>TF-IDF, or a frozen or fine-tuned transformer. Folds split by speech, so the topic is held fixed.</div>
+    <div><b>Test on an unseen LLM</b>Leave one generator out: the honest score for a tool we did not simulate.</div>
+    <div><b>Apply at 1&nbsp;% FPR</b>Threshold set on held-out 2016–21 speeches, then the share flagged per chamber and half-year.</div>
   </div>
-
-  <div id="det-body"></div>
-</section>
-
-<section class="s wrap" id="limits">
-  <div class="kicker">7 · Read with care</div>
-  <h2>What this does and does not show</h2>
-  <div class="limits">
-    <div><b>Population level, never personal.</b>The page reports shares of speeches by chamber, year, theme or genre. No
-      speech or member is labelled "AI". At a 1&nbsp;% false-positive rate, one flagged speech in a hundred is a false alarm
-      by construction.</div>
-    <div><b>Oral speech dilutes the signal.</b>The records transcribe spoken debate, which is noisy and spontaneous. US written
-      statements (tributes, extensions of remarks) are the exception, and that is where the signal is.</div>
-    <div><b>Marker lists are hypotheses.</b>The English list comes from studies of scientific writing and peer reviews. The
-      French list is our translation. A fashion for ceremonial vocabulary cannot be fully excluded.</div>
-    <div><b>The detector learns its generators.</b>Synthetic AI text has no transcription artefacts, and real AI-assisted
-      speeches are edited by people, so they are harder to detect. The corrected shares are therefore lower bounds. Only the
-      unseen-generator score says how the detector generalises.</div>
-    <div><b>Short windows.</b>We have 2 to 3.5 years after ChatGPT, depending on the chamber. The Assemblée series stops in mid-2024.</div>
-    <div><b>Free, local models only.</b>All generation and scoring ran on open models, on a laptop or a free Colab GPU,
-      with no paid API. The track 1 leaderboard model uses no pretrained model at all.</div>
+  <div id="trained-body"></div>
+  <h2>Model zoo</h2>
+  <p class="prose">The pipeline (<code>src/t5_llm_detector</code>) can combine any generator with any detector. These are the presets.</p>
+  <div class="grid2">
+    <div class="fig flush"><div class="hd"><h3>Generators (AI side of the labels)</h3></div><div class="bd"><div class="scroll-x" id="zoo-gen"></div></div></div>
+    <div class="fig flush"><div class="hd"><h3>Detectors</h3></div><div class="bd"><div class="scroll-x" id="zoo-det"></div></div></div>
   </div>
-</section>
+  <div class="grid2" style="margin-top:18px">
+    <div class="fig flush"><div class="hd"><h3>Encoders (for <code>embed_lr</code> / <code>finetune</code>)</h3></div><div class="bd"><div class="scroll-x" id="zoo-enc"></div></div></div>
+    <div class="fig flush"><div class="hd"><h3>Zero-shot scorers (perplexity, Binoculars)</h3></div><div class="bd"><div class="scroll-x" id="zoo-sc"></div></div>
+      <p class="cap" style="padding-top:12px">Binoculars (Hans et al. 2024) compares a base model and its instruct version and needs no training at all.</p></div>
+  </div>
+</article>
 
-<section class="s wrap" id="figures">
-  <div class="kicker">Appendix</div>
-  <h2>All figures</h2>
-  <p class="muted prose">These are the static figures of the analysis reports, with the same numbering as the code
-    (<code>reports/eda/t5/</code> and <code>reports/t5_detector/runs/</code>). Click one to enlarge it.</p>
+<!-- ======================================================== WHERE FLAGS FALL -->
+<article class="page" id="where" data-title="Where flags fall" data-group="Speech-level detection" hidden>
+  <h1>Where are the AI-like speeches?</h1>
+  <div class="meta">Flags crossed with genre, length and theme, before vs after ChatGPT. These are population shares only.</div>
+  <div class="fig"><div class="hd"><h3>Share flagged, before → after</h3>
+      <div class="ctl"><span class="lab">Detector</span><select id="where-det" aria-label="Detector"></select></div>
+      <div class="seg" id="where-dim" role="group" aria-label="Dimension"><button type="button" data-v="genre" aria-pressed="true">Genre</button><button type="button" data-v="length" aria-pressed="false">Length</button><button type="button" data-v="theme" aria-pressed="false">Theme</button></div></div>
+    <div class="bd" id="where-body"></div>
+    <p class="cap">Thick bar: % flagged after ChatGPT. Thin grey bar: before. Tick: the 1&nbsp;% false-positive level. Groups need at least 40–60 speeches in each period. The tribute pattern is English, so the genre split is only meaningful for the US Congress.</p></div>
+  <div id="examples"></div>
+</article>
+
+<!-- ============================================================== LIMITS -->
+<article class="page" id="limits" data-title="Limits & ethics" data-group="About" hidden>
+  <h1>What this does and does not show</h1>
+  <div class="meta">Read with care.</div>
+  <div class="fig flush"><div class="bd"><table class="t kv">
+    <tr><td>Population, never personal</td><td>We report shares of speeches by chamber, period, theme or genre. No speech or member is labelled "AI". At a 1&nbsp;% false-positive rate, one flagged speech in a hundred is a false alarm by construction.</td></tr>
+    <tr><td>Oral speech</td><td>The records transcribe spoken, often spontaneous debate, which dilutes any drafting signal. US written statements (tributes, extensions of remarks) are the exception, and that is where the signal is.</td></tr>
+    <tr><td>Marker lists</td><td>The English list comes from studies of scientific writing and peer reviews. The French list is a translation, a hypothesis. A fashion for ceremonial vocabulary cannot be fully excluded.</td></tr>
+    <tr><td>Synthetic labels</td><td>Trained detectors learn their generators' style. Synthetic AI text has no transcription artefacts, and real AI-assisted speeches are edited by people. Corrected shares are therefore lower bounds, and only the unseen-generator score measures how well a detector generalises.</td></tr>
+    <tr><td>Short windows</td><td>We have 2 to 3.5 years after ChatGPT, depending on the chamber. The Assemblée series stops in mid-2024.</td></tr>
+    <tr><td>Free, local tools</td><td>Every model is open and runs locally or on a free Colab GPU. We use no paid API.</td></tr>
+  </table></div></div>
+</article>
+
+<!-- =========================================================== REPRODUCE -->
+<article class="page" id="reproduce" data-title="Reproduce & logs" data-group="About" hidden>
+  <h1>Reproduce &amp; logs</h1>
+  <div class="meta">Every number on this site is read from files the pipeline writes; nothing is computed in the browser except averages.</div>
+  <div class="fig flush"><div class="hd"><h3>Commands</h3></div><div class="bd"><div class="scroll-x"><table class="t">
+    <thead><tr><th>Step</th><th>Command</th><th>Output</th></tr></thead>
+    <tr><td>EDA, figures 01–21</td><td><code>python -m src.eda --only t5</code></td><td><code>reports/eda/t5/</code></td></tr>
+    <tr><td>Label-free detectors (CPU)</td><td><code>python -m src.t5_llm_detector baselines</code></td><td><code>reports/t5_detector/baselines/</code></td></tr>
+    <tr><td>AI rewrites (GPU)</td><td><code>python -m src.t5_llm_detector generate --generator qwen7b</code></td><td><code>artifacts/t5_detector/paraphrases/</code></td></tr>
+    <tr><td>Zero-shot scores (GPU)</td><td><code>python -m src.t5_llm_detector perplexity --scorer qwen1.5b</code></td><td><code>artifacts/t5_detector/perplexity_*.parquet</code></td></tr>
+    <tr><td>Train a detector</td><td><code>python -m src.t5_llm_detector train --detector embed_lr --encoder xlmr</code></td><td><code>reports/t5_detector/runs/&lt;run&gt;/</code></td></tr>
+    <tr><td>Colab results back</td><td><code>python -m src.t5_llm_detector unpack &lt;zip&gt;</code></td><td>run folders, logs</td></tr>
+    <tr><td>This site</td><td><code>python -m src.t5_llm_detector site</code></td><td><code>site/data.js</code>, <code>site/img/</code></td></tr>
+  </table></div></div></div>
+  <h2>Logs</h2>
+  <p class="prose muted">The last lines of each pipeline log, with local paths shortened.</p>
+  <div id="logs"></div>
+</article>
+
+<!-- ============================================================= FIGURES -->
+<article class="page" id="figures" data-title="All figures" data-group="About" hidden>
+  <h1>All figures</h1>
+  <div class="meta">Static figures of the analysis reports, numbered as in the code. Click to enlarge.</div>
   <div id="gallery"></div>
-</section>
-</main>
+</article>
 
-<footer>
-  <div class="wrap">
-    <p>Hi!ckathon #7 (Hi! PARIS, 2026) · Track 5 "Legislatures &amp; Generative AI: Has the spread of generative AI 
-      had an impact? How to detect a discourse made by AI?". Data: parliamentary speech records provided by the organisers.
-    </p>
-    <p>Rebuild this page: <code>python -m src.eda --only t5</code>, then <code>python -m src.t5_llm_detector site</code>.
-      Data generated <span id="gen"></span>.</p>
-  </div>
-</footer>
+<nav class="pager" id="pager" aria-label="Previous and next page"></nav>
+</main>
 
 <dialog class="lb" id="lb"><img alt=""><p></p></dialog>
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
