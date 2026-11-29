@@ -210,11 +210,20 @@ class TrainConfig:
     @property
     def run_name(self) -> str:
         det = self.detector if self.detector.startswith("tfidf") else f"{self.detector}-{encoder_spec(self.encoder).name}"
-        gens = "all" if "all" in self.generators else "+".join(slug(lm_spec(g).model_id) for g in self.generators)
+        gens = "+".join(short_generator(g) for g in self.generator_names()) or "all"
         tasks = "" if "all" in self.tasks else "_" + "+".join(self.tasks)
         lang = "" if self.per_lang else "_multi"
         words = f"_w{self.speech_words[0]}-{self.speech_words[1]}" if self.speech_words else ""
         return f"{det}__{gens}{tasks}{lang}{words}" + (f"_{self.tag}" if self.tag else "")
+
+    def generator_names(self) -> list[str]:
+        """Cache names this run trains on: "all" = every paraphrase cache found NOW (so the run name says which
+        generators it really saw, and two Colab sessions with different generators never share a folder)."""
+        if "all" in self.generators:
+            from .data import available_generators
+
+            return available_generators()
+        return sorted(lm_spec(g).name for g in self.generators)
 
     @property
     def run_dir(self) -> Path:
@@ -222,6 +231,11 @@ class TrainConfig:
 
     def save(self, path: Path) -> None:
         Path(path).write_text(json.dumps(asdict(self), indent=2, default=list))
+
+
+def short_generator(name: str) -> str:
+    """qwen2.5-3b-instruct -> qwen2.5-3b (for run names)."""
+    return slug(name).removesuffix("-instruct").removesuffix("-it")
 
 
 def paraphrase_path(generator: str) -> Path:

@@ -185,7 +185,7 @@ def _append_runs_log(cfg: K.TrainConfig, m: dict, n_pairs: int) -> None:
     """Write runs/<run>/summary.json (one line of the comparison table), then rebuild runs_log.csv."""
     row = {"time": f"{datetime.now():%Y-%m-%d %H:%M}", "run": cfg.run_name, "detector": cfg.detector,
            "encoder": "" if cfg.detector.startswith("tfidf") else cfg.encoder,
-           "generators": "+".join(cfg.generators), "tasks": "+".join(cfg.tasks), "n_pairs": n_pairs}
+           "generators": "+".join(cfg.generator_names()), "tasks": "+".join(cfg.tasks), "n_pairs": n_pairs}
     for lang in ("en", "fr"):
         row[f"auc_{lang}"] = m["auc"].get(lang)
         row[f"tpr1_{lang}"] = m["tpr_at_fpr"].get(lang)

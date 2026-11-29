@@ -110,6 +110,8 @@ def main(argv=None) -> None:
     u = sub.add_parser("unpack", help="local: put a Colab results zip back in place")
     u.add_argument("zip", type=Path)
     u.add_argument("--dry-run", action="store_true")
+    u.add_argument("--merge", action="store_true",
+                   help="merge a pairs file that exists on both sides (default: keep the Colab one apart)")
     args = ap.parse_args(argv)
 
     if args.step == "presets":
@@ -177,7 +179,7 @@ def main(argv=None) -> None:
     elif args.step == "unpack":
         from src.t5_llm_detector.colab import unpack
 
-        unpack(args.zip, dry_run=args.dry_run)
+        unpack(args.zip, dry_run=args.dry_run, merge=args.merge)
 
 
 if __name__ == "__main__":

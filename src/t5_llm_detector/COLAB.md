@@ -128,7 +128,13 @@ Download the results zip (the last cell does it, or take it from the Drive folde
 The `--dry-run` only lists what would be added or updated. `unpack` then:
 
 - writes each file back at its own path, only under `artifacts/t5_detector/` and `reports/t5_detector/`;
-- merges a paraphrase cache that also exists locally (union by speech id, the Colab rows win);
+- never overwrites a labelled-pairs file that already exists locally: pairs already all in the local file (same file or an earlier save) are
+  skipped, different pairs are kept as a separate file named with the zip's time stamp, e.g.
+  `qwen2.5-0.5b-instruct-20261129-1318.parquet` (`--merge` merges them into the local file instead);
+- renames a run of an older bundle (`<detector>__all…`) after its generators, as new runs are named;
+- never replaces a run whose local copy is newer (time in `summary.json`), so unpacking an old zip is harmless;
+- for a log: skips it if the local log already holds it, replaces it if it continues the local one, and
+  appends it if another session wrote a log of the same name;
 - rebuilds `reports/t5_detector/runs_log.csv` and the comparison page from every `runs/*/summary.json`, so
   runs trained on Colab show up next to the local ones.
 
