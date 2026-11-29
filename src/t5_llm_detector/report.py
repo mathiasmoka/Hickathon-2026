@@ -114,10 +114,10 @@ def train_run(cfg: K.TrainConfig, logo: bool = True, mixture: bool = True, cross
         from .perplexity import latest_perplexity
 
         rep.heading("Zero-shot scores under a language model")
-        ppl_path = latest_perplexity()
+        ppl_path = latest_perplexity(long=bool(cfg.speech_words))
         if ppl_path is not None:
             res = pd.read_parquet(ppl_path)
-            scorer = res.attrs.get("scorer", ppl_path.stem.removeprefix("perplexity_"))
+            scorer = res.attrs.get("scorer", ppl_path.stem.removeprefix("perplexity_").removesuffix("_long"))
             rep.figure("01_perplexity", *F.fig_perplexity(res, scorer))
             fig, cap, tab = F.fig_zero_shot(res, cfg.fpr)
             rep.figure("02_zero_shot", fig, cap, tab)

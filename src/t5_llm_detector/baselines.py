@@ -14,6 +14,7 @@ Outputs (population shares only: no text and no name is written):
     prevalence.csv   detector, source, half, n, flagged_pct, ci_low, ci_high, mean_score
     crossings.csv    detector, source, dimension (theme / genre / length), category, period, n, flagged_pct
     summary.json     thresholds, mixture fits, agreement of the two detectors on US test speeches
+    scores.parquet   per-speech scores (id, chamber, half-year, length, theme, genre; no text) for long_speeches.py
 """
 from __future__ import annotations
 
@@ -166,6 +167,14 @@ def run() -> None:
 
             agreement["v0_vs_lexicon_spearman"] = {src: spearmanr(g["score"], g["density"]).statistic
                                                    for src, g in v0.groupby(C.SOURCE)}
+
+    # per-speech scores (no text) for the length analysis (long_speeches.py)
+    scores = df[[C.ID, C.SOURCE, "half", "n_words", "density", "theme", "genre"]].copy()
+    if not mix.empty:
+        scores = scores.merge(mix[[C.ID, "p_ai"]], on=C.ID, how="left")
+    if v0 is not None:
+        scores = scores.merge(v0[[C.ID, "score"]].rename(columns={"score": "v0_score"}), on=C.ID, how="left")
+    scores.to_parquet(OUT_DIR / "scores.parquet", index=False)
 
     pd.concat(prev).to_csv(OUT_DIR / "prevalence.csv", index=False)
     pd.concat(cross).to_csv(OUT_DIR / "crossings.csv", index=False)

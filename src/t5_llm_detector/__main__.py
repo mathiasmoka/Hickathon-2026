@@ -66,6 +66,8 @@ def main(argv=None) -> None:
     p.add_argument("--no-binoculars", action="store_true")
     p.add_argument("--per-cell", type=int, default=150, help="speeches per chamber x half-year")
     p.add_argument("--batch", type=int, default=4)
+    p.add_argument("--long", action="store_true",
+                   help=f"real speeches and pairs of {K.LONG_WORDS[0]}-{K.LONG_WORDS[1]} words only (own cache)")
     p.add_argument("--offline", action="store_true")
 
     t = sub.add_parser("train", help="train + evaluate + apply one detector, write its run folder")
@@ -97,6 +99,7 @@ def main(argv=None) -> None:
 
     sub.add_parser("compare", help="rebuild runs_log.csv and reports/t5_detector/index.html from the run folders")
     sub.add_parser("baselines", help="label-free CPU detectors (lexicon threshold, Poisson mixture) on all speeches")
+    sub.add_parser("long", help="share of AI-like speeches among long speeches only, with a length sensitivity check")
     sub.add_parser("site", help="build the public web page (site/, GitHub Pages) from the EDA and detector outputs")
 
     sub.add_parser("bundle", help="local: zip code + speeches cache + caches for Colab (exports/)")
@@ -120,14 +123,15 @@ def main(argv=None) -> None:
         if args.load_in_4bit:
             K.GENERATORS[args.generator] = K.LMSpec(K.lm_spec(args.generator).model_id, load_in_4bit=True,
                                                      system_in_user=K.lm_spec(args.generator).system_in_user)
-        with tee_log(K.LOGS_DIR / f"generate_{K.lm_spec(args.generator).name}.log", header=str(cfg)):
+        log = f"generate_{K.lm_spec(args.generator).name}{'_long' if words == K.LONG_WORDS else ''}.log"
+        with tee_log(K.LOGS_DIR / log, header=str(cfg)):
             generate(cfg, offline=args.offline)
     elif args.step == "perplexity":
         from src.t5_llm_detector.perplexity import perplexity
 
-        with tee_log(K.LOGS_DIR / f"perplexity_{K.slug(args.scorer)}.log"):
+        with tee_log(K.LOGS_DIR / f"perplexity_{K.slug(args.scorer)}{'_long' if args.long else ''}.log"):
             perplexity(args.scorer, binoculars=not args.no_binoculars, per_cell=args.per_cell, batch=args.batch,
-                       offline=args.offline)
+                       long=args.long, offline=args.offline)
     elif args.step == "train":
         from src.t5_llm_detector.report import train_run
 
@@ -153,6 +157,11 @@ def main(argv=None) -> None:
 
         with tee_log(K.LOGS_DIR / "baselines.log"):
             run_baselines()
+    elif args.step == "long":
+        from src.t5_llm_detector.long_speeches import run as run_long
+
+        with tee_log(K.LOGS_DIR / "long.log"):
+            run_long()
     elif args.step == "site":
         from src.t5_llm_detector.website import build
 

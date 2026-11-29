@@ -44,6 +44,7 @@ python -m src.t5_llm_detector generate --generator qwen3b --long          # + or
 python -m src.t5_llm_detector train --detector tfidf_lr --long             # long speeches only, training and application
 python -m src.t5_llm_detector compare                                            # all runs side by side
 python -m src.t5_llm_detector baselines                                          # label-free CPU detectors (lexicon, Poisson mixture, TF-IDF v0)
+python -m src.t5_llm_detector long                                               # AI-like share among long speeches (>= 300 words) + length sensitivity
 python -m src.t5_llm_detector site                                               # public web page -> site/ (GitHub Pages)
 # to Colab and back (step by step: COLAB.md, notebook: notebooks/t5_detector_colab.ipynb)
 python -m src.t5_llm_detector bundle                    # local -> exports/t5_colab_bundle.zip, upload to Drive
@@ -58,7 +59,7 @@ Useful flags for `train`:
 | `--generators` | which paraphrase caches to train on (default: all of them) |
 | `--tasks` | restrict to some tasks |
 | `--no-per-lang` | one multilingual model instead of one per language |
-| `--long`, `--speech-words MIN MAX` | only speeches of 250-450 words (or your range): the pairs used for training AND the real speeches scored. The run name gets `_w250-450` |
+| `--long`, `--speech-words MIN MAX` | (`perplexity` and `generate` take `--long` too) only speeches of 250-450 words (or your range): the pairs used for training AND the real speeches scored. The run name gets `_w250-450` |
 | `--max-words` | both sides are truncated to the same length (default 300; the range's max with `--long`) |
 | `--keep-stage` | keep stage directions such as "(Applause)" (removed by default: only human records have them) |
 | `--cv-folds` | number of cross-validation folds |
@@ -82,6 +83,7 @@ Useful flags for `train`:
 | `crossings.py` | flags × genre / length / theme |
 | `figures.py`, `report.py` | figures 01–06, run folder, `web_data.json` for the website, comparison page |
 | `baselines.py` | `baselines`: label-free detectors on every cached speech (lexicon threshold, Poisson mixture) + the first TF-IDF model re-scored; shares per chamber × half-year, crossings, agreement → `reports/t5_detector/baselines/` |
+| `long_speeches.py` | `long`: share flagged among speeches of at least 300 words (sensitivity 100–700), each detector re-calibrated within the length class → `baselines/long_*`, `01_long_speeches.png`, `02_length_sensitivity.png` |
 | `website.py` | `site`: gathers the EDA CSVs (`reports/eda/t5/`) and every run's `web_data.json` into `site/data.js` + `site/img/` for the public page (`site/index.html`, `app.js`, `style.css`) |
 | `colab.py` | `bundle` / `pack` / `unpack`: the zips to Colab and back ([COLAB.md](COLAB.md)) |
 | `__main__.py` | command line |
@@ -113,6 +115,10 @@ own folder and its line in `runs_log.csv`. Every print and traceback of a step a
   are equalised, but real AI-assisted speeches are probably harder to detect. The corrected share is
   therefore a lower bound.
 - Pretrained models (generators, encoders, scorers) are allowed for track 2 / track 5, but not for track 1.
+- The speeches of the dataset stop at about 420 words (99th percentile 320-370), so `--long` means 250-450
+  words: the top quarter of prepared speeches. With the default originals (120-350 words) only about 300 of
+  1,000 pairs are that long, hence `generate --long` (the notebook's `LONG = True` runs every step on long speeches only). After 2023, a long-speech French cell holds about 200
+  real speeches, so its share flagged has a wider interval (cells down to 100 speeches are kept).
 
 ## Web page (GitHub Pages)
 
@@ -131,7 +137,3 @@ Trained runs (`reports/t5_detector/runs/*/web_data.json`) appear on their own on
 exported with local paths shortened, latest run only. `.github/workflows/pages.yml` publishes `site/` on every push to
 `main` (one-time setup: Settings → Pages → Source: GitHub Actions). `docs/` is not used for Pages because it holds the
 organisers' documents.
-- The speeches of the dataset stop at about 420 words (99th percentile 320-370), so `--long` means 250-450
-  words: the top quarter of prepared speeches. With the default originals (120-350 words) only about 300 of
-  1,000 pairs are that long, hence `generate --long`. After 2023, a long-speech French cell holds about 200
-  real speeches, so its share flagged has a wider interval (cells down to 100 speeches are kept).

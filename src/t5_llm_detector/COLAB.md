@@ -58,7 +58,7 @@ Make a new bundle whenever you change the code.
    | `GEN_BATCH` | `8` | lower to 4 if a batch runs out of memory |
    | `SCORER` | `qwen1.5b` | model pair for perplexity and Binoculars |
    | `SMOKE` | `False` | `True` = 10 speeches with the first generator, to check everything works (~5 min) |
-   | `LONG_ORIGINALS` | `False` | `True` = also generate 500 originals per language of 250-450 words, for the `--long` detector (about +60-120 min) |
+   | `LONG` | `False` | `True` = the whole pipeline on long speeches only (250-450 words), see below |
    | `RUNS` | 6 detectors | one line per detector run: `(detector, encoder, extra train flags)`, see below |
 
    The default `RUNS`, in the order they run:
@@ -68,10 +68,19 @@ Make a new bundle whenever you change the code.
    | `tfidf_lr` | | | the main detector: char n-grams, trained from scratch |
    | `tfidf_word_char_lr` | | | + word n-grams (and the most telling words) |
    | `tfidf_lr` | | `--tasks polish --tag polish_only` | the hardest case alone (light edits) |
-   | `tfidf_lr` | | `--long` | long speeches only (250-450 words), for training and for the real speeches scored |
    | `embed_lr` | `xlmr` | | frozen multilingual encoder + logistic regression |
    | `embed_lr` | `e5` | | a sentence-embedding model, built to ignore wording: expected to do worse |
    | `finetune` | `mdeberta` | `--no-per-lang --epochs 3 --batch-size 16` | encoder fine-tuned end to end (longest) |
+
+   **`LONG = True`.** In practice, AI drafting is used for prepared speeches, which are the long ones. With this
+   switch nothing short is processed:
+   - `generate --long`: the LLM only rewrites originals of 250-450 words (half the batch, the texts are longer);
+   - `perplexity --long`: real speeches and pairs of 250-450 words, in its own cache `perplexity_<scorer>_long`;
+   - every line of `RUNS` gets `--long`: trained on the 250-450-word pairs only, threshold and share flagged
+     on real speeches of 250-450 words only. The run folders end in `_w250-450`, next to the normal runs.
+
+   The speeches of the dataset stop at about 420 words, so 250-450 is the top quarter. Expect generation to
+   take about 1.5 times longer than with short originals (estimate).
 
    Comment a line out to skip it. Any `train` flag works in the extra column, e.g. `--generators qwen3b` to
    train on one generator only (by default each run uses every cache in `artifacts/t5_detector/paraphrases/`).
