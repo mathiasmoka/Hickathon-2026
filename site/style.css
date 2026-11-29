@@ -110,12 +110,16 @@ table.t th, table.t td { padding: 11px 16px; border-bottom: 1px solid var(--rule
 table.t thead th { background: var(--surface-2); font-weight: 600; font-size: 0.85rem; color: var(--ink-2); }
 table.t tr:last-child td { border-bottom: 0; }
 table.t td.r, table.t th.r { text-align: right; }
-table.t td:first-child { white-space: nowrap; }
+table.t td:first-child { min-width: 7.5em; }        /* long run names wrap instead of widening the column */
 table.kv td:first-child { width: 170px; color: var(--ink); border-right: 1px solid var(--rule); }
 .scroll-x { overflow-x: auto; }
 @media (max-width: 900px) { .scroll-x > table.t { min-width: 560px; } }
 .grid2 table.t th, .grid2 table.t td { padding: 9px 10px; font-size: 0.88rem; }
-#catalog > table.t { min-width: 880px; }
+#catalog > table.t { min-width: 880px; table-layout: fixed; }
+/* catalogue: fixed column shares so the descriptions get room and the status column stays visible */
+#catalog th:nth-child(1) { width: 21%; } #catalog th:nth-child(2) { width: 12%; } #catalog th:nth-child(3) { width: 30%; }
+#catalog th:nth-child(4) { width: 16%; } #catalog th:nth-child(5) { width: 9%; } #catalog th:nth-child(6) { width: 12%; }
+#catalog td:nth-child(6) .pill { white-space: normal; }
 .pill { display: inline-block; font: 600 0.72rem var(--sans); padding: 2px 8px; border-radius: 999px; background: var(--code-bg); color: var(--ink-2); white-space: nowrap; }
 .pill.good { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
 .pill.bad { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }

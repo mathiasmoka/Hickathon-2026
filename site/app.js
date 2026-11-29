@@ -60,7 +60,11 @@
       const unseen = (r.unseen_generator || []).map((u) => u.auc).filter((v) => v != null);
       DETS.push({ key: `run:${r.run}`, run: r, name: r.label || r.run, cvar: pal[i % pal.length], kind: "supervised, synthetic labels",
         how: r.detector_label + (r.encoder && !String(r.detector).startsWith("tfidf") ? ` (${r.encoder})` : ""),
-        trained: `${(r.generators || []).join(" + ")} · ${(r.tasks || []).join(", ")}`, scope: "all three chambers",
+        // the config only says "all": name the generator(s) actually used, with their pair counts
+        trained: Object.keys(r.generators_used || {}).length
+          ? Object.entries(r.generators_used).map(([g, n]) => `${g} (${n} pairs)`).join(" + ") + " · rewrite, polish, draft"
+          : `${(r.generators || []).join(" + ")} · ${(r.tasks || []).join(", ")}`,
+        scope: r.long_only && r.scored_words ? `all three chambers, speeches of ${r.scored_words[0]}–${r.scored_words[1]} words` : "all three chambers",
         auc: mean(Object.values(r.auc || {}).filter((v) => v != null)), unseen: mean(unseen),
         prev, cross: r.crossings || [], status: "trained run", dash: true });
     });
