@@ -54,6 +54,10 @@ def main(argv=None) -> None:
     g.add_argument("--batch", type=int, default=8)
     g.add_argument("--temperature", type=float, default=0.7)
     g.add_argument("--seed", type=int, default=0)
+    g.add_argument("--long", action="store_true",
+                   help=f"originals of {K.LONG_WORDS[0]}-{K.LONG_WORDS[1]} words (added to the same cache)")
+    g.add_argument("--words", nargs=2, type=int, default=None, metavar=("MIN", "MAX"),
+                   help=f"length range of the originals (default {K.DEFAULT_WORDS[0]} {K.DEFAULT_WORDS[1]})")
     g.add_argument("--load-in-4bit", action="store_true", help="force 4-bit (CUDA)")
     g.add_argument("--offline", action="store_true", help="cached models only, no download")
 
@@ -70,7 +74,12 @@ def main(argv=None) -> None:
     t.add_argument("--generators", nargs="+", default=["all"], help="paraphrase caches to use (default: all)")
     t.add_argument("--tasks", nargs="+", default=["all"])
     t.add_argument("--no-per-lang", action="store_true", help="one multilingual detector instead of one per language")
-    t.add_argument("--max-words", type=int, default=300)
+    t.add_argument("--long", action="store_true",
+                   help=f"train and apply on speeches of {K.LONG_WORDS[0]}-{K.LONG_WORDS[1]} words only")
+    t.add_argument("--speech-words", nargs=2, type=int, default=None, metavar=("MIN", "MAX"),
+                   help="same as --long with your own range")
+    t.add_argument("--max-words", type=int, default=None,
+                   help="truncation of both sides (default 300, or the range's max with --long / --speech-words)")
     t.add_argument("--keep-stage", action="store_true", help="keep stage directions such as (Applause)")
     t.add_argument("--cv-folds", type=int, default=None, help="default 5 (3 for finetune)")
     t.add_argument("--epochs", type=int, default=3)
@@ -87,6 +96,7 @@ def main(argv=None) -> None:
     t.add_argument("--tag", default="")
 
     sub.add_parser("compare", help="rebuild runs_log.csv and reports/t5_detector/index.html from the run folders")
+    sub.add_parser("baselines", help="label-free CPU detectors (lexicon threshold, Poisson mixture) on all speeches")
     sub.add_parser("site", help="build the public web page (site/, GitHub Pages) from the EDA and detector outputs")
 
     sub.add_parser("bundle", help="local: zip code + speeches cache + caches for Colab (exports/)")
@@ -104,7 +114,8 @@ def main(argv=None) -> None:
     elif args.step == "generate":
         from src.t5_llm_detector.generate import generate
 
-        cfg = K.GenConfig(args.generator, args.n_per_lang, tuple(args.tasks), batch=args.batch,
+        words = tuple(args.words) if args.words else K.LONG_WORDS if args.long else K.DEFAULT_WORDS
+        cfg = K.GenConfig(args.generator, args.n_per_lang, tuple(args.tasks), words=words, batch=args.batch,
                           temperature=args.temperature, seed=args.seed)
         if args.load_in_4bit:
             K.GENERATORS[args.generator] = K.LMSpec(K.lm_spec(args.generator).model_id, load_in_4bit=True,
@@ -121,8 +132,11 @@ def main(argv=None) -> None:
         from src.t5_llm_detector.report import train_run
 
         neural = not args.detector.startswith("tfidf")
+        speech_words = tuple(args.speech_words) if args.speech_words else K.LONG_WORDS if args.long else None
+        max_words = args.max_words or (speech_words[1] if speech_words else 300)
         cfg = K.TrainConfig(detector=args.detector, encoder=args.encoder, generators=tuple(args.generators),
-                            tasks=tuple(args.tasks), per_lang=not args.no_per_lang, max_words=args.max_words,
+                            tasks=tuple(args.tasks), per_lang=not args.no_per_lang, max_words=max_words,
+                            speech_words=speech_words,
                             strip_stage=not args.keep_stage,
                             cv_folds=args.cv_folds or (3 if args.detector == "finetune" else 5),
                             epochs=args.epochs, lr=args.lr, batch_size=args.batch_size, grad_accum=args.grad_accum,
@@ -134,6 +148,11 @@ def main(argv=None) -> None:
         from src.t5_llm_detector.report import compare
 
         print(f"[report] {compare()}")
+    elif args.step == "baselines":
+        from src.t5_llm_detector.baselines import run as run_baselines
+
+        with tee_log(K.LOGS_DIR / "baselines.log"):
+            run_baselines()
     elif args.step == "site":
         from src.t5_llm_detector.website import build
 

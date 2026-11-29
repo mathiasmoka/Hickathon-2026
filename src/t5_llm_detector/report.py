@@ -61,6 +61,12 @@ def train_run(cfg: K.TrainConfig, logo: bool = True, mixture: bool = True, cross
         print(f"[t5 run] {cfg.run_name} -> {out}")
         cfg.save(out / "config.json")
         pp = D.load_pairs(cfg.generators, cfg.tasks)
+        if cfg.speech_words:
+            lo, hi = cfg.speech_words
+            n0 = len(pp)
+            pp = pp[pp["n_words"].between(lo, hi)]
+            print(f"[t5 run] speeches of {lo}-{hi} words only: {len(pp):,} of {n0:,} pairs "
+                  f"(more with `generate --long`); real speeches scored in the same range")
         if len(pp) < 100:
             raise SystemExit(f"[t5 run] only {len(pp)} labelled pairs: run the generate step first "
                              f"(found caches: {D.available_generators()})")
@@ -83,7 +89,11 @@ def train_run(cfg: K.TrainConfig, logo: bool = True, mixture: bool = True, cross
         scored = E.score_real(cfg, models, pp)
         m["thresholds"] = scored.attrs["thresholds"]
         scored.to_parquet(out / "scored.parquet", index=False)
-        prev = E.prevalence(scored, m["tpr_at_fpr"], cfg.fpr)
+        # long speeches only: ~200 per chamber x half-year after 2023, so smaller cells are kept (wider CI)
+        prev = E.prevalence(scored, m["tpr_at_fpr"], cfg.fpr, min_n=100 if cfg.speech_words else 200)
+        if prev.empty:
+            raise SystemExit(f"[t5 run] no chamber x half-year cell with enough real speeches in "
+                             f"{cfg.speech_words or cfg.apply_words} words: widen the range")
         prev.to_csv(out / "prevalence.csv", index=False)
         post = prev[prev["half"] >= 2023].groupby(C.SOURCE)[["flagged_pct", "corrected_pct"]].mean()
         pre = prev[prev["half"] < 2022.5].groupby(C.SOURCE)["flagged_pct"].mean()

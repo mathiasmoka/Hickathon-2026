@@ -122,6 +122,9 @@ def load_pairs(generators=("all",), tasks=("all",)) -> pd.DataFrame:
     if not parts:
         return pd.DataFrame(columns=[C.ID, C.SOURCE, "lang", "_date", "n_words", "human", "ai", "generator", "task"])
     pp = pd.concat(parts, ignore_index=True)
+    if "n_words" not in pp or pp["n_words"].isna().any():          # first-version cache
+        pp["n_words"] = pp["n_words"].fillna(pp["human"].str.split().str.len()) if "n_words" in pp \
+            else pp["human"].str.split().str.len()
     pp = pp[pp["ai"].fillna("").str.split().str.len() >= 30]          # failed / truncated generations out
     if "all" not in tasks:
         pp = pp[pp["task"].isin(tasks)]

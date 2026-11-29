@@ -30,7 +30,8 @@ def generate(cfg: K.GenConfig, offline: bool | None = None) -> pd.DataFrame:
     orig["task"] = rng.choice(list(cfg.tasks), size=len(orig))
     done = pd.read_parquet(path) if path.exists() else pd.DataFrame(columns=[C.ID])
     todo = orig[~orig[C.ID].isin(done[C.ID])].sort_values("n_words")
-    print(f"[t5 gen] {spec.model_id}: {len(done)} done, {len(todo)} to generate -> {path}")
+    print(f"[t5 gen] {spec.model_id}: originals of {cfg.words[0]}-{cfg.words[1]} words, {len(done)} pairs already "
+          f"in the cache, {len(todo)} to generate -> {path}")
     print(f"[t5 gen] tasks {pd.Series(orig['task']).value_counts().to_dict()}, languages "
           f"{orig['lang'].value_counts().to_dict()}")
     if todo.empty:
@@ -45,7 +46,8 @@ def generate(cfg: K.GenConfig, offline: bool | None = None) -> pd.DataFrame:
         b = todo.iloc[i:i + cfg.batch]
         msgs = [D.messages(task, lg, n, t, spec.system_in_user)
                 for task, lg, n, t in zip(b["task"], b["lang"], b["n_words"], b[C.TEXT])]
-        max_new = int(min(spec.max_new_tokens, b["n_words"].max() * 2.2 + 40))
+        cap = max(spec.max_new_tokens, int(cfg.words[1] * 2.5) + 40)      # long originals need > 800 tokens
+        max_new = int(min(cap, b["n_words"].max() * 2.2 + 40))
         try:
             texts = chat_generate(tok, model, device, msgs, max_new, cfg.temperature, cfg.top_p)
         except RuntimeError as err:            # torch.cuda.OutOfMemoryError is a RuntimeError

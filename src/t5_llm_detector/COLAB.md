@@ -58,6 +58,7 @@ Make a new bundle whenever you change the code.
    | `GEN_BATCH` | `8` | lower to 4 if a batch runs out of memory |
    | `SCORER` | `qwen1.5b` | model pair for perplexity and Binoculars |
    | `SMOKE` | `False` | `True` = 10 speeches with the first generator, to check everything works (~5 min) |
+   | `LONG_ORIGINALS` | `False` | `True` = also generate 500 originals per language of 250-450 words, for the `--long` detector (about +60-120 min) |
    | `RUNS` | 6 detectors | one line per detector run: `(detector, encoder, extra train flags)`, see below |
 
    The default `RUNS`, in the order they run:
@@ -67,6 +68,7 @@ Make a new bundle whenever you change the code.
    | `tfidf_lr` | | | the main detector: char n-grams, trained from scratch |
    | `tfidf_word_char_lr` | | | + word n-grams (and the most telling words) |
    | `tfidf_lr` | | `--tasks polish --tag polish_only` | the hardest case alone (light edits) |
+   | `tfidf_lr` | | `--long` | long speeches only (250-450 words), for training and for the real speeches scored |
    | `embed_lr` | `xlmr` | | frozen multilingual encoder + logistic regression |
    | `embed_lr` | `e5` | | a sentence-embedding model, built to ignore wording: expected to do worse |
    | `finetune` | `mdeberta` | `--no-per-lang --epochs 3 --batch-size 16` | encoder fine-tuned end to end (longest) |

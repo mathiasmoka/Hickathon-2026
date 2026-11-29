@@ -122,7 +122,8 @@ def score_real(cfg: K.TrainConfig, models: dict, pp: pd.DataFrame) -> pd.DataFra
     Columns: id, source, split, half, n_words, score, calib (True = used for the threshold), flag.
     """
     df = D.recent()
-    df = df[(df["_date"].dt.year >= 2016) & df["n_words"].between(*cfg.apply_words) & ~df[C.ID].isin(pp[C.ID])]
+    words = cfg.speech_words or cfg.apply_words
+    df = df[(df["_date"].dt.year >= 2016) & df["n_words"].between(*words) & ~df[C.ID].isin(pp[C.ID])]
     df = df[df[C.SOURCE].isin(K.SOURCES)]
     if cfg.apply_max_per_cell:
         df = df.sample(frac=1, random_state=cfg.seed).groupby([C.SOURCE, "half"]).head(cfg.apply_max_per_cell)
@@ -171,4 +172,5 @@ def prevalence(scored: pd.DataFrame, tpr: dict, fpr: float = 0.01, min_n: int = 
         rows.append({C.SOURCE: src, "half": half, "n": n, "flagged_pct": 100 * p,
                      "ci_low": 100 * (p - 1.96 * se), "ci_high": 100 * (p + 1.96 * se),
                      "corrected_pct": 100 * corr, "mean_score": g["score"].mean()})
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=[C.SOURCE, "half", "n", "flagged_pct", "ci_low", "ci_high", "corrected_pct",
+                                       "mean_score"])

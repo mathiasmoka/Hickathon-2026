@@ -162,12 +162,18 @@ TASKS = {
 
 
 # -------------------------------------------------------------------- run ---
+# Speech lengths in words. The texts of the dataset stop at ~420 words (99th percentile 320-370), so "long"
+# is the top quarter of the prepared speeches.
+DEFAULT_WORDS = (120, 350)
+LONG_WORDS = (250, 450)
+
+
 @dataclass
 class GenConfig:
     generator: str = "qwen3b"
     n_per_lang: int = 500             # originals per language (balanced over chambers)
     tasks: tuple = ("rewrite", "polish", "draft")
-    words: tuple = (120, 350)         # length of the originals (prepared speeches)
+    words: tuple = DEFAULT_WORDS      # length of the originals (prepared speeches); LONG_WORDS with --long
     batch: int = 8
     temperature: float = 0.7
     top_p: float = 0.9
@@ -192,7 +198,10 @@ class TrainConfig:
     grad_accum: int = 1
     # application to real speeches
     fpr: float = 0.01                 # threshold = this false-positive rate on held-out 2016-21 human speeches
-    apply_words: tuple = (120, 350)
+    apply_words: tuple = DEFAULT_WORDS
+    # length range of the speeches, on both sides: human originals of the pairs at training AND real speeches
+    # at application (None = every pair, real speeches of `apply_words`). --long = LONG_WORDS
+    speech_words: tuple | None = None
     apply_max_per_cell: int | None = None   # cap per chamber x half-year (neural detectors: e.g. 2000)
     seed: int = 0
     tag: str = ""
@@ -204,7 +213,8 @@ class TrainConfig:
         gens = "all" if "all" in self.generators else "+".join(slug(lm_spec(g).model_id) for g in self.generators)
         tasks = "" if "all" in self.tasks else "_" + "+".join(self.tasks)
         lang = "" if self.per_lang else "_multi"
-        return f"{det}__{gens}{tasks}{lang}" + (f"_{self.tag}" if self.tag else "")
+        words = f"_w{self.speech_words[0]}-{self.speech_words[1]}" if self.speech_words else ""
+        return f"{det}__{gens}{tasks}{lang}{words}" + (f"_{self.tag}" if self.tag else "")
 
     @property
     def run_dir(self) -> Path:

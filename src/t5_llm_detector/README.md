@@ -40,7 +40,10 @@ python -m src.t5_llm_detector train --detector tfidf_lr                         
 python -m src.t5_llm_detector train --detector embed_lr --encoder xlmr
 python -m src.t5_llm_detector train --detector finetune --encoder mdeberta --no-per-lang --epochs 3
 python -m src.t5_llm_detector train --detector tfidf_lr --generators qwen7b --tasks polish --tag polish_only
+python -m src.t5_llm_detector generate --generator qwen3b --long          # + originals of 250-450 words (same cache)
+python -m src.t5_llm_detector train --detector tfidf_lr --long             # long speeches only, training and application
 python -m src.t5_llm_detector compare                                            # all runs side by side
+python -m src.t5_llm_detector baselines                                          # label-free CPU detectors (lexicon, Poisson mixture, TF-IDF v0)
 python -m src.t5_llm_detector site                                               # public web page -> site/ (GitHub Pages)
 # to Colab and back (step by step: COLAB.md, notebook: notebooks/t5_detector_colab.ipynb)
 python -m src.t5_llm_detector bundle                    # local -> exports/t5_colab_bundle.zip, upload to Drive
@@ -55,7 +58,8 @@ Useful flags for `train`:
 | `--generators` | which paraphrase caches to train on (default: all of them) |
 | `--tasks` | restrict to some tasks |
 | `--no-per-lang` | one multilingual model instead of one per language |
-| `--max-words` | both sides are truncated to the same length (default 300) |
+| `--long`, `--speech-words MIN MAX` | only speeches of 250-450 words (or your range): the pairs used for training AND the real speeches scored. The run name gets `_w250-450` |
+| `--max-words` | both sides are truncated to the same length (default 300; the range's max with `--long`) |
 | `--keep-stage` | keep stage directions such as "(Applause)" (removed by default: only human records have them) |
 | `--cv-folds` | number of cross-validation folds |
 | `--apply-max-per-cell` | real speeches scored per chamber × half-year |
@@ -77,6 +81,7 @@ Useful flags for `train`:
 | `mixture.py` | Poisson mixture over marker counts (from `IDEAS/ai_detection.py`) |
 | `crossings.py` | flags × genre / length / theme |
 | `figures.py`, `report.py` | figures 01–06, run folder, `web_data.json` for the website, comparison page |
+| `baselines.py` | `baselines`: label-free detectors on every cached speech (lexicon threshold, Poisson mixture) + the first TF-IDF model re-scored; shares per chamber × half-year, crossings, agreement → `reports/t5_detector/baselines/` |
 | `website.py` | `site`: gathers the EDA CSVs (`reports/eda/t5/`) and every run's `web_data.json` into `site/data.js` + `site/img/` for the public page (`site/index.html`, `app.js`, `style.css`) |
 | `colab.py` | `bundle` / `pack` / `unpack`: the zips to Colab and back ([COLAB.md](COLAB.md)) |
 | `__main__.py` | command line |
@@ -111,10 +116,22 @@ own folder and its line in `runs_log.csv`. Every print and traceback of a step a
 
 ## Web page (GitHub Pages)
 
-`site/` is a static page for a broad audience: key numbers, a word explorer, the trend test, a map of themes × chambers,
-sentence patterns, the false-alarm and power controls, and the detector results. It has no dependencies and also opens
-straight from disk. Rebuild its data with `python -m src.eda --only t5` and then `python -m src.t5_llm_detector site`.
-The detector section fills in by itself once runs exist in `reports/t5_detector/runs/`; until then it shows the first
-version. `.github/workflows/pages.yml` publishes `site/` on every push to `main` (one-time setup: Settings → Pages →
-Source: GitHub Actions). `docs/` is not used for Pages because it holds the organisers' documents.
+`site/` is a static report with a left sidebar of pages: Overview, Data, Vocabulary, Trend test, Map of themes,
+Sentence patterns, Robustness, **Detectors compared** (every detector on the same 1 % false-positive scale),
+**Trained detectors** (all runs, unseen-generator AUC, model zoo), Where flags fall, Limits, Reproduce & logs, and All
+figures. Charts have a "Copy PNG" button. The page has no dependencies and also opens straight from disk.
 
+```bash
+python -m src.eda --only t5                 # EDA CSVs and figures
+python -m src.t5_llm_detector baselines     # CPU detectors (~5 min, needs pyarrow)
+python -m src.t5_llm_detector site          # -> site/data.js, site/img/
+```
+
+Trained runs (`reports/t5_detector/runs/*/web_data.json`) appear on their own once unpacked from Colab. Logs are
+exported with local paths shortened, latest run only. `.github/workflows/pages.yml` publishes `site/` on every push to
+`main` (one-time setup: Settings → Pages → Source: GitHub Actions). `docs/` is not used for Pages because it holds the
+organisers' documents.
+- The speeches of the dataset stop at about 420 words (99th percentile 320-370), so `--long` means 250-450
+  words: the top quarter of prepared speeches. With the default originals (120-350 words) only about 300 of
+  1,000 pairs are that long, hence `generate --long`. After 2023, a long-speech French cell holds about 200
+  real speeches, so its share flagged has a wider interval (cells down to 100 speeches are kept).
