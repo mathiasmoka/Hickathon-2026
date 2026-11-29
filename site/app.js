@@ -8,6 +8,8 @@
   const B = D.baselines || null;
   const RUNS = D.runs || [];
   const CMP = S.compare || {};
+  // zero-shot scores (perplexity / Binoculars) need a GPU run: hidden everywhere until a run brings them back
+  const HAS_ZS = RUNS.some((r) => (r.zero_shot || []).length);
   const SRC = ["assemblee", "senat", "us_congress"];
   const LBL = Object.assign({ assemblee: "Assemblée nationale", senat: "Sénat", us_congress: "US Congress", uk_commons: "UK Commons", italia: "Italia" }, S.labels || {});
   const SHORT = { assemblee: "Assemblée", senat: "Sénat", us_congress: "US Congress", uk_commons: "UK Commons", italia: "Italy" };
@@ -56,7 +58,7 @@
     RUNS.forEach((r, i) => {
       const prev = {}; (r.prevalence || []).forEach((p) => (prev[p.source] = prev[p.source] || []).push(p));
       const unseen = (r.unseen_generator || []).map((u) => u.auc).filter((v) => v != null);
-      DETS.push({ key: `run:${r.run}`, run: r, name: r.run, cvar: pal[i % pal.length], kind: "supervised, synthetic labels",
+      DETS.push({ key: `run:${r.run}`, run: r, name: r.label || r.run, cvar: pal[i % pal.length], kind: "supervised, synthetic labels",
         how: r.detector_label + (r.encoder && !String(r.detector).startsWith("tfidf") ? ` (${r.encoder})` : ""),
         trained: `${(r.generators || []).join(" + ")} · ${(r.tasks || []).join(", ")}`, scope: "all three chambers",
         auc: mean(Object.values(r.auc || {}).filter((v) => v != null)), unseen: mean(unseen),
@@ -121,9 +123,12 @@
     const ends = [];
     o.series.forEach((se) => {
       if (se.band && se.band.length) {
-        const b = se.band.filter((p) => p[1] != null && p[2] != null);
-        const up = b.map((p) => `${X(p[0])},${Y(p[2])}`), dn = b.slice().reverse().map((p) => `${X(p[0])},${Y(p[1])}`);
-        add(s, "polygon", { points: up.concat(dn).join(" "), fill: se.color, opacity: 0.12 });
+        const b = se.band.filter((p) => p[1] != null && p[2] != null), segs = [[]];
+        b.forEach((p, i) => { if (i && se.gap && p[0] - b[i - 1][0] > se.gap) segs.push([]); segs[segs.length - 1].push(p); });
+        segs.filter((g) => g.length > 1).forEach((g) => {        // one band per contiguous run: never bridge a gap
+          const up = g.map((p) => `${X(p[0])},${Y(p[2])}`), dn = g.slice().reverse().map((p) => `${X(p[0])},${Y(p[1])}`);
+          add(s, "polygon", { points: up.concat(dn).join(" "), fill: se.color, opacity: 0.12 });
+        });
       }
       if (se.whisk) se.whisk.forEach((p) => add(s, "line", { x1: X(p[0]), x2: X(p[0]), y1: Y(p[1]), y2: Y(p[2]), stroke: se.color, "stroke-width": 1.6, opacity: 0.8 }));
       const pts = (se.pts || []).filter((p) => p[1] != null);
@@ -297,7 +302,7 @@
   }
 
   function overview() {
-    $("#meta").innerHTML = `Data generated ${esc(S.generated || "")} · ${activeDets.length} speech-level detectors · ${RUNS.length} transformer run${RUNS.length === 1 ? "" : "s"} · open models only, no paid API`;
+    $("#meta").innerHTML = `Data generated ${esc(S.generated || "")} · ${activeDets.length} speech-level detectors · ${RUNS.length} trained detector run${RUNS.length === 1 ? "" : "s"} · open models only, no paid API`;
     $("#gen-side").textContent = S.generated ? `data ${S.generated}` : "";
     // hero chart
     const MI = E.marker_index || {};
@@ -513,27 +518,41 @@
     return b.length && a.length ? { before: mean(b), after: mean(a) } : null;
   }
   function detectors() {
-    const statusPill = (d) => d.status === "pending" ? `<span class="pill">pending</span>` : d.status === "trained run" ? `<span class="pill acc">trained run</span>` : `<span class="pill good">${esc(d.status)}</span>`;
+    const statusPill = (d) => d.status === "nocap" ? `<span class="pill" title="Scoring every speech with two language models needs more GPU time than we had">not run: no GPU capacity</span>` : d.status === "pending" ? `<span class="pill">pending</span>` : d.status === "trained run" ? `<span class="pill acc">trained run</span>` : `<span class="pill good">${esc(d.status)}</span>`;
     const extra = [
       { name: "Style-only era classifier", kind: "label-free (dates as labels)", how: "99 style features (no topic, no lexicon): can it tell speeches after ChatGPT from before?", trained: "each chamber, against 17 placebo breaks", scope: "all three chambers", status: (E.discriminability || []).length ? "EDA (fig. 06)" : "pending" },
-      { name: "Zero-shot perplexity / Binoculars", kind: "no training", how: "how predictable a speech is to a language model, relative to a second model (Hans et al. 2024)", trained: "nothing (Qwen base + instruct pair)", scope: "all three chambers", status: RUNS.some((r) => (r.zero_shot || []).length) ? "trained run" : "pending" }];
+      { name: "Zero-shot perplexity / Binoculars", kind: "no training", how: "how predictable a speech is to a language model, relative to a second model (Hans et al. 2024)", trained: "nothing (Qwen base + instruct pair)", scope: "all three chambers", status: HAS_ZS ? "trained run" : "nocap" }];
     const rows = DETS.concat(extra.map((x) => Object.assign({ cvar: "--ink-3" }, x)));
     $("#catalog").innerHTML = table([{ h: "Detector", f: (d) => `<span class="dot" style="background:${css(d.cvar)}"></span> <b>${esc(d.name)}</b>` }, { h: "Type", f: (d) => esc(d.kind) }, { h: "How it scores a speech", f: (d) => esc(d.how) },
       { h: "Trained on", f: (d) => esc(d.trained) + (d.auc != null ? `<br><span class="small">AUC ${fmt(d.auc, 3)}${d.unseen != null ? ` · unseen LLM ${fmt(d.unseen, 3)}` : ""}</span>` : "") }, { h: "Scope", f: (d) => esc(d.scope) }, { h: "Status", f: statusPill }], rows);
-    $("#det-meta").innerHTML = `${activeDets.length} detectors with results · ${B ? `label-free baselines computed on ${int(B.summary.n_speeches)} speeches of 100–1,500 words (${esc(B.summary.generated || "")})` : "baselines not computed yet: python -m src.t5_llm_detector baselines"} · ${RUNS.length} transformer run${RUNS.length === 1 ? "" : "s"}`;
+    $("#det-meta").innerHTML = `${activeDets.length} detectors with results · ${B ? `label-free baselines computed on ${int(B.summary.n_speeches)} speeches of 100–1,500 words (${esc(B.summary.generated || "")})` : "baselines not computed yet: python -m src.t5_llm_detector baselines"} · ${RUNS.length} trained detector run${RUNS.length === 1 ? "" : "s"}`;
     $("#cmp-src").innerHTML = SRC.map((s) => `<button type="button" data-v="${s}" aria-pressed="${s === "us_congress"}">${SHORT[s]}</button>`).join("");
-    let src = seg($("#cmp-src"), (v) => { src = v; draw(); });
+    let src = seg($("#cmp-src"), (v) => { src = v; draw(); drawTbl(); });
+    const LP = (CMP.long || {}).prevalence || [], LT = ((CMP.long || {}).meta || {}).thresholds || [];
+    $("#cmp-len").innerHTML = `<option value="0">all speeches (≥ 100 words)</option>` + LT.filter((t) => t > 100).map((t) => `<option value="${t}">long only: ≥ ${t} words</option>`).join("");
+    if (!LT.length) $("#cmp-len").disabled = true;
+    // the same flags restricted to long speeches (baseline detectors only; trained runs keep all speeches)
+    const seriesLen = (d, s) => { const t = +$("#cmp-len").value; if (!t || !["lexicon", "mixture", "tfidf_v0"].includes(d.key)) return series(d, s);
+      return LP.filter((r) => r.detector === d.key && r.min_words === t && r.source === s).sort((a, b) => a.half - b.half); };
+    $("#cmp-len").addEventListener("change", () => { draw(); drawTbl(); });
     const vis = new Set(activeDets.map((d) => d.key));
     activeDets.forEach((d) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": "true" }, `<span class="dot" style="background:${detColor(d)}"></span>${esc(d.name)}`);
       b.addEventListener("click", () => { vis.has(d.key) ? vis.delete(d.key) : vis.add(d.key); b.setAttribute("aria-pressed", vis.has(d.key)); draw(); }); $("#cmp-chips").appendChild(b); });
     const draw = () => xy($("#ch-cmp"), { x: [2015, 2026.6], ref: 1, zeroBase: true, endLabels: true, yLabel: "% flagged", tipFmt: (v) => pct(v, 2), yFmt: (v) => `${v} %`, xLabelFmt: (x) => halfFmt(x - 0.25),
-      series: activeDets.filter((d) => vis.has(d.key)).map((d) => { const s = series(d, src); return { name: d.name, color: detColor(d), dash: d.dash, gap: 0.6, dots: true, r: 2.6,
+      series: activeDets.filter((d) => vis.has(d.key)).map((d) => { const s = seriesLen(d, src); return { name: d.name, color: detColor(d), dash: d.dash, gap: 0.6, dots: true, r: 2.6,
         pts: s.map((r) => [r.half + 0.25, r.flagged_pct]), band: s[0] && s[0].ci_low != null ? s.map((r) => [r.half + 0.25, r.ci_low, r.ci_high]) : null, tip: (i) => s[i].n ? ` <span style="opacity:.75">n ${int(s[i].n)}</span>` : "" }; }).filter((x) => x.pts.length) });
     on("detectors", draw);
-    const cells = []; activeDets.forEach((d) => SRC.forEach((s) => { const r = beforeAfter(d, s); if (r) cells.push({ d, s, ...r }); }));
+    const drawTbl = () => {
+    const t = +$("#cmp-len").value, LS = (CMP.long || {}).summary || [];
+    const cells = []; activeDets.forEach((d) => SRC.forEach((s) => {
+      const L = t && ["lexicon", "mixture", "tfidf_v0"].includes(d.key) ? LS.find((x) => x.detector === d.key && x.source === s && x.min_words === t) : null;
+      const r = t ? (L ? { before: L.before, after: L.after, sig: L.diff_lo > 0, ci: [L.diff_lo, L.diff_hi] } : null) : beforeAfter(d, s); if (r) cells.push({ d, s, ...r }); }));
     $("#cmp-tbl").innerHTML = table([{ h: "Detector", f: (c) => `<span class="dot" style="background:${detColor(c.d)}"></span> ${esc(c.d.name)}` }, { h: "Chamber", f: (c) => chamber(c.s) },
       { h: "Before", r: 1, f: (c) => pct(c.before, 2) }, { h: "After", r: 1, f: (c) => pct(c.after, 2) },
-      { h: "Ratio", r: 1, f: (c) => { const r = c.after / Math.max(c.before, 0.05); return r >= 1.3 ? `<b style="color:var(--bad)">×${fmt(r)}</b>` : `×${fmt(r)}`; } }], cells);
+      { h: "Difference", r: 1, f: (c) => c.ci ? `${c.after - c.before > 0 ? "+" : ""}${fmt(c.after - c.before, 2)} pts <span class="small">[${fmt(c.ci[0], 2)}, ${fmt(c.ci[1], 2)}]</span>` : `${c.after - c.before > 0 ? "+" : ""}${fmt(c.after - c.before, 2)} pts` },
+      { h: "Ratio", r: 1, f: (c) => { const r = c.after / Math.max(c.before, 0.05), red = c.sig ?? r >= 1.3; return red ? `<b style="color:var(--bad)">×${fmt(r)}</b>` : `×${fmt(r)}`; } }], cells);
+    };
+    on("detectors", drawTbl);
     const A = B && B.summary ? B.summary.agreement || {} : {};
     $("#agree").innerHTML = A.n_us_test ? `<div class="scroll-x"><table class="t"><thead><tr><th></th><th class="r">Mixture flags</th><th class="r">Mixture does not</th></tr></thead><tbody>
       <tr><td>Lexicon flags</td><td class="r"><b>${int(A.both_flagged)}</b></td><td class="r">${int(A.only_lexicon)}</td></tr><tr><td>Lexicon does not</td><td class="r">${int(A.only_mixture)}</td><td class="r">${int(A.neither)}</td></tr></tbody></table></div>
@@ -548,7 +567,7 @@
   function trained() {
     const body = $("#trained-body");
     const P = D.presets || {};
-    $("#zoo-gen").innerHTML = table([{ h: "Preset", f: (g) => `<code>${esc(g.name)}</code>` }, { h: "Model", f: (g) => esc(g.id) + (g.four_bit ? ` <span class="pill">4-bit</span>` : "") }, { h: "Note", f: (g) => esc(g.note) }, { h: "Used", f: (g) => RUNS.some((r) => (r.generators || []).includes(g.name)) || g.name === "qwen0.5b" ? `<span class="pill good">yes</span>` : "" }], P.generators || []);
+    $("#zoo-gen").innerHTML = table([{ h: "Preset", f: (g) => `<code>${esc(g.name)}</code>` }, { h: "Model", f: (g) => esc(g.id) + (g.four_bit ? ` <span class="pill">4-bit</span>` : "") }, { h: "Note", f: (g) => esc(g.note) }, { h: "Used", f: (g) => RUNS.some((r) => (r.generators || []).includes(g.name)) || g.name === "qwen0.5b" || (D.generated || []).some((x) => x.preset === g.name) ? `<span class="pill good">yes</span>` : "" }], P.generators || []);
     $("#zoo-det").innerHTML = table([{ h: "Detector", f: (k) => `<code>${esc(k)}</code>` }, { h: "Description", f: (k) => esc(P.detectors[k]) }, { h: "Runs", r: 1, f: (k) => RUNS.filter((r) => r.detector === k).length || (k === "tfidf_lr" ? "v0" : "–") }], Object.keys(P.detectors || {}));
     $("#zoo-enc").innerHTML = table([{ h: "Encoder", f: (e) => `<code>${esc(e.name)}</code>` }, { h: "Model", f: (e) => esc(e.id) }, { h: "Lang", f: (e) => e.langs.join(", ").toUpperCase() }, { h: "Note", f: (e) => esc(e.note) }], P.encoders || []);
     $("#zoo-sc").innerHTML = table([{ h: "Scorer", f: (e) => `<code>${esc(e.name)}</code>` }, { h: "Base (observer)", f: (e) => esc(e.base) }, { h: "Instruct (performer)", f: (e) => esc(e.instruct) }], P.scorers || []);
@@ -559,41 +578,85 @@
         TF-IDF detector already appears on <a href="#detectors">Detectors compared</a>.</div>` + examplesHtml();
       wireExamples(); return;
     }
+    const L = (r) => r.label || r.run;
+    const anyUnseen = RUNS.some((r) => (r.unseen_generator || []).some((u) => u.auc != null));
+    const gens = [...new Set(RUNS.flatMap((r) => Object.keys(r.generators_used || {})))];
     body.innerHTML = `
-      <div class="fig"><div class="hd"><h3>All runs: held-out vs unseen-generator AUC</h3><button class="btn png" type="button">Copy PNG</button></div><div class="bd"><div class="chart" id="ch-runs"></div></div>
-        <p class="cap">One row per detector configuration. Filled dots: AUC on held-out pairs (EN, FR). Open dots: AUC on a generator left out of training. The gap between them is the price of meeting an LLM the detector never saw.</p></div>
-      <div class="fig"><div class="hd"><h3>Run details</h3><div class="ctl"><select id="run-sel" aria-label="Detector run">${RUNS.map((r, i) => `<option value="${i}">${esc(r.run)}${i === 0 ? " (best on unseen LLMs)" : ""}</option>`).join("")}</select></div></div>
-        <div class="bd"><p class="small" id="det-label" style="margin:0 0 8px"></p><div class="stats" id="det-stats" style="margin:0"></div></div></div>
+      ${!anyUnseen ? `<div class="notice"><b>Read the comparison with care.</b> Each run was trained on a single generator
+        (${gens.map(esc).join(", ")}), so there is no unseen-generator test yet, and runs on different generators do not compare cleanly:
+        a smaller model's text is easier to spot. The next run, on both generators, will add the honest unseen-generator score.</div>` : ""}
+      <div class="fig flush"><div class="hd"><h3>All runs side by side</h3></div><div class="bd"><div class="scroll-x" id="runs-cmp"></div></div>
+        <p class="cap" style="padding-top:12px">AUC: held-out pairs, folds split by speech (1 = perfect, 0.5 = chance). Caught: share of AI versions flagged when 1&nbsp;% of human speeches are.
+          Flagged: share of real speeches, 2019 – mid-2022 → 2023 and after. Bold red: more than ×1.3.</p></div>
+      <div class="grid2">
+        <div class="fig"><div class="hd"><h3>How well each run separates human from AI</h3><button class="btn png" type="button">Copy PNG</button></div><div class="bd"><div class="chart" id="ch-runs"></div></div>
+          <p class="cap">Dots: held-out AUC in English (orange) and French (blue)${anyUnseen ? "; open dots: AUC on a generator left out of training" : ""}.</p></div>
+        <div class="fig"><div class="hd"><h3>What each run finds in real speeches</h3><button class="btn png" type="button">Copy PNG</button></div><div class="bd"><div class="chart" id="ch-runs-after"></div></div>
+          <p class="cap">Share of real speeches flagged, per chamber. Open dot: 2019 – mid-2022. Filled dot: 2023 and after. A run that is right should flag about 1&nbsp;% before ChatGPT.</p></div>
+      </div>
+      <div class="fig"><div class="hd"><h3>Run details</h3><div class="ctl"><select id="run-sel" aria-label="Detector run">${RUNS.map((r, i) => `<option value="${i}">${esc(L(r))}</option>`).join("")}</select></div></div>
+        <div class="bd"><p class="small" id="det-label" style="margin:0 0 8px"></p><div class="stats" id="det-stats" style="margin:0"></div>
+          <div id="run-feats"></div><div id="run-figs"></div></div></div>
       <div class="fig"><div class="hd"><h3>Share of real speeches flagged</h3><div class="seg" id="prev-mode" role="group" aria-label="Measure"><button type="button" data-v="flagged_pct" aria-pressed="true">% flagged</button><button type="button" data-v="corrected_pct" aria-pressed="false">corrected</button></div><button class="btn png" type="button">Copy PNG</button></div>
         <div class="bd"><div class="chart" id="ch-prev"></div></div><p class="cap" id="prev-cap"></p></div>
       <div class="grid2">
-        <div class="fig"><div class="hd"><h3>AUC per task</h3></div><div class="bd" id="auc-task"></div><p class="cap">A light polish keeps most of the original words, so it is the hardest case.</p></div>
+        <div class="fig"><div class="hd"><h3>AUC per task</h3></div><div class="bd" id="auc-task"></div><p class="cap">A light polish keeps most of the original words, so it is usually the hardest case.</p></div>
         <div class="fig"><div class="hd"><h3>Unseen generator</h3></div><div class="bd" id="auc-unseen"></div><p class="cap" id="unseen-cap"></p></div>
       </div>` + examplesHtml();
     const sel = $("#run-sel");
     let mode = seg($("#prev-mode"), (v) => { mode = v; drawPrev(); });
     const cur = () => RUNS[+sel.value];
+    const ba = (r, s) => { const fb = (r.flagged_before_pct || {})[s], fa = (r.flagged_after_pct || {})[s]; return fb == null || fa == null ? "–" : (fa / Math.max(fb, 0.05) > 1.3 ? `<b style="color:var(--bad)">${fmt(fb, 1)} → ${fmt(fa, 1)}</b>` : `${fmt(fb, 1)} → ${fmt(fa, 1)}`); };
+    $("#runs-cmp").innerHTML = table([
+      { h: "Run", f: (r) => `<b>${esc(L(r))}</b><br><span class="small"><code>${esc(r.run)}</code></span>` },
+      { h: "Pairs", r: 1, f: (r) => int(r.n_pairs) },
+      { h: "AUC EN / FR", r: 1, f: (r) => `${fmt((r.auc || {}).en, 3)} / ${fmt((r.auc || {}).fr, 3)}` },
+      { h: "Caught at 1 % EN / FR", r: 1, f: (r) => `${pct(((r.tpr_at_fpr || {}).en || 0) * 100, 0)} / ${pct(((r.tpr_at_fpr || {}).fr || 0) * 100, 0)}` },
+      ...SRC.map((s) => ({ h: `${SHORT[s]} % flagged`, r: 1, f: (r) => ba(r, s) })),
+    ], RUNS);
     const drawRuns = () => dotRows($("#ch-runs"), { domain: [0.5, 1], ticks: [0.5, 0.6, 0.7, 0.8, 0.9, 1], refs: [0.5], xLabel: "AUC (0.5 = chance, 1 = perfect)",
-      rows: RUNS.map((r) => ({ label: r.run, pts: [
-        ...Object.entries(r.auc || {}).map(([l, v]) => ({ v, color: l === "en" ? color("us_congress") : color("assemblee"), tip: `<b>${esc(r.run)}</b><br>held-out AUC ${l.toUpperCase()} ${fmt(v, 3)}` })),
-        ...(r.unseen_generator || []).filter((u) => u.auc != null).map((u) => ({ v: u.auc, color: css("--ink-2"), open: true, tip: `<b>${esc(r.run)}</b><br>unseen ${esc(u.held_out_generator)} (${esc(u.model)}): ${fmt(u.auc, 3)}` }))] })) });
+      rows: RUNS.map((r) => ({ label: L(r), pts: [
+        ...Object.entries(r.auc || {}).map(([l, v]) => ({ v, color: l === "en" ? color("us_congress") : color("assemblee"), tip: `<b>${esc(L(r))}</b><br>held-out AUC ${l.toUpperCase()} ${fmt(v, 3)}` })),
+        ...(r.unseen_generator || []).filter((u) => u.auc != null).map((u) => ({ v: u.auc, color: css("--ink-2"), open: true, tip: `<b>${esc(L(r))}</b><br>unseen ${esc(u.held_out_generator)} (${esc(u.model)}): ${fmt(u.auc, 3)}` }))] })) });
+    const drawRunsAfter = () => {
+      const vals = RUNS.flatMap((r) => SRC.flatMap((s) => [(r.flagged_before_pct || {})[s], (r.flagged_after_pct || {})[s]])).filter((v) => v != null);
+      const off = { assemblee: -6, senat: 0, us_congress: 6 };
+      dotRows($("#ch-runs-after"), { domain: [0, Math.max(...vals, 2) * 1.12], refs: [1], xLabel: "% of real speeches flagged", tickFmt: (v) => `${v} %`,
+        rows: RUNS.map((r) => ({ label: L(r), pts: SRC.flatMap((s) => { const fb = (r.flagged_before_pct || {})[s], fa = (r.flagged_after_pct || {})[s];
+          return [{ v: fb, color: color(s), open: true, dy: off[s], tip: `<b>${esc(L(r))}</b><br>${LBL[s]}, 2019 – mid-2022: ${pct(fb, 2)}` },
+            { v: fa, lo: fb, hi: fa, color: color(s), dy: off[s], tip: `<b>${esc(L(r))}</b><br>${LBL[s]}, 2023+: ${pct(fa, 2)} (before ${pct(fb, 2)})` }]; }) })) });
+    };
     const drawStats = () => {
       const r = cur(), langs = Object.keys(r.auc || {}), unseen = (r.unseen_generator || []).filter((u) => u.auc != null);
       const fa = r.flagged_after_pct || {}, fb = r.flagged_before_pct || {};
-      $("#det-label").innerHTML = `${esc(r.detector_label || r.detector || "")}${r.encoder && !String(r.detector).startsWith("tfidf") ? ` · encoder <code>${esc(r.encoder)}</code>` : ""} · generators ${esc((r.generators || []).join(", "))} · tasks ${esc((r.tasks || []).join(", "))}`;
+      $("#det-label").innerHTML = `${esc(r.detector_label || r.detector || "")}${r.encoder && !String(r.detector).startsWith("tfidf") ? ` · encoder <code>${esc(r.encoder)}</code>` : ""} · trained on ${Object.entries(r.generators_used || {}).map(([g, n]) => `${esc(g)} (${int(n)} pairs)`).join(", ")} · run <code>${esc(r.run)}</code>`;
       $("#det-stats").innerHTML = [
         { w: "Held-out pairs", v: langs.map((l) => fmt(r.auc[l], 3)).join(" / "), k: `AUC (${langs.map((l) => l.toUpperCase()).join(" / ")}), folds split by speech` },
         { w: "Sensitivity", v: langs.map((l) => pct((r.tpr_at_fpr[l] || 0) * 100, 0)).join(" / "), k: `of AI versions caught at ${pct((r.fpr || 0.01) * 100, 0)} false positives` },
-        { w: "Unseen LLM", v: unseen.length ? fmt(mean(unseen.map((u) => u.auc)), 3) : "–", k: unseen.length ? `mean AUC on a left-out generator (${unseen.length} tests)` : "needs 2 or more generators" },
+        { w: "Unseen LLM", v: unseen.length ? fmt(mean(unseen.map((u) => u.auc)), 3) : "–", k: unseen.length ? `mean AUC on a left-out generator (${unseen.length} tests)` : "needs a run on 2 or more generators" },
         { w: "US Congress", src: "us_congress", v: fa.us_congress != null ? pct(fa.us_congress, 1) : "–", k: `flagged since 2023 (before ${pct(fb.us_congress, 1)}). ${["assemblee", "senat"].filter((s) => fa[s] != null).map((s) => `${SHORT[s]} ${fmt(fb[s], 1)} → ${fmt(fa[s], 1)} %`).join(", ")}` },
       ].map((c) => `<div class="stat"><div class="who">${c.src ? `<span class="dot" style="background:${color(c.src)}"></span>` : ""}${c.w}</div><div class="v">${c.v}</div><div class="k">${c.k}</div></div>`).join("");
+      const TF = r.top_features;
+      const clean = (g) => String(g).replace(/^[a-z]+-\d+__/, "");          // FeatureUnion prefix of the word+char model
+      const chips = (arr) => (arr || []).slice(0, 14).map((g) => `<code class="ng">${esc(JSON.stringify(clean(g)).slice(1, -1).replace(/ /g, "·"))}</code>`).join(" ");
+      // typographic features: no letter, or curly quotes / TeX quotes / dashes
+      const typo = (g) => { const t = clean(g); return !/\p{L}{2}/u.test(t) || /[’`]|''|--/.test(t); };
+      const all = TF ? Object.values(TF).flatMap((v) => [...(v.ai || []).slice(0, 14), ...(v.human || []).slice(0, 14)]) : [];
+      const nTypo = all.filter(typo).length;
+      const cap = nTypo >= all.length * 0.25
+        ? `<b>${nTypo} of the ${all.length} strongest features are typography</b>, not style: curly apostrophes (’) on the AI side; transcription marks (<code>\`\`</code>, <code>''</code>, <code>--</code>) on the human side. Part of what this detector learns is how the text was typed, so punctuation should be normalised on both sides before trusting its rise.`
+        : `Mostly words, not typography (${nTypo} of ${all.length} typographic). On the AI side, look for chatbot vocabulary such as <i>unwavering</i>, <i>ensuring</i>, <i>dedication</i>, <i>crucial</i>. The human side is full of debate routines ("I rise today", "Mr. Speaker", "vous").`;
+      $("#run-feats").innerHTML = TF ? `<h3 style="margin:18px 0 6px;font-size:.95rem">What the TF-IDF model looks at</h3><div class="feat-grid">${Object.entries(TF).map(([l, v]) => `<div><div class="small"><b>${l.toUpperCase()}</b> · most AI-like</div><div>${chips(v.ai)}</div><div class="small" style="margin-top:6px"><b>${l.toUpperCase()}</b> · most human-like</div><div>${chips(v.human)}</div></div>`).join("")}</div>
+        <p class="cap" style="padding:6px 0 0">N-grams with the largest logistic-regression weights (· = space). ${cap}</p>` : "";
+      $("#run-figs").innerHTML = (r.figures || []).length ? `<h3 style="margin:18px 0 6px;font-size:.95rem">Figures of this run</h3><div class="gallery run-gal">${r.figures.map((f) => `<button type="button" data-src="${esc(f)}" data-n="${esc(f.split("/").pop().replace(".png", ""))}"><img loading="lazy" src="${esc(f)}" alt="">${esc(f.split("/").pop().replace(".png", "").replace(/_/g, " "))}</button>`).join("")}</div>` : "";
     };
+    $("#run-figs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const lb = $("#lb"); lb.querySelector("img").src = b.dataset.src; lb.querySelector("p").textContent = `${L(cur())} · ${b.dataset.n} · click or Esc to close`; lb.showModal(); });
     const drawPrev = () => {
       const r = cur(), P2 = r.prevalence || [];
       xy($("#ch-prev"), { x: [2016, 2026.6], ref: mode === "flagged_pct" ? (r.fpr || 0.01) * 100 : 0, endLabels: true, zeroBase: true, yLabel: mode === "flagged_pct" ? "% flagged" : "% corrected", tipFmt: (v) => pct(v, 2), yFmt: (v) => `${v} %`, xLabelFmt: (x) => halfFmt(x - 0.25),
         series: SRC.map((s) => { const g = P2.filter((p) => p.source === s).sort((a, b) => a.half - b.half); return { name: LBL[s], color: color(s), gap: 0.6, dots: true, r: 2.6, pts: g.map((p) => [p.half + 0.25, p[mode]]), band: mode === "flagged_pct" ? g.map((p) => [p.half + 0.25, p.ci_low, p.ci_high]) : null }; }).filter((s) => s.pts.length) });
-      $("#prev-cap").innerHTML = mode === "flagged_pct" ? `The threshold flags ${pct((r.fpr || 0.01) * 100, 0)} of held-out 2016–21 human speeches (dashed line). Band: 95&nbsp;% interval.`
-        : `(flagged − FPR) / (TPR − FPR), with TPR measured on synthetic pairs. Real AI-assisted speeches are harder to detect, so this is a <b>lower bound</b>.`;
+      $("#prev-cap").innerHTML = (mode === "flagged_pct" ? `${esc(L(r))}. The threshold flags ${pct((r.fpr || 0.01) * 100, 0)} of held-out 2016–21 human speeches (dashed line). Band: 95&nbsp;% interval.`
+        : `${esc(L(r))}. (flagged − FPR) / (TPR − FPR), with TPR measured on synthetic pairs. Real AI-assisted speeches are harder to detect, so this is a <b>lower bound</b>.`);
     };
     const drawAuc = () => {
       const r = cur();
@@ -601,12 +664,13 @@
       const un = (r.unseen_generator || []).filter((u) => u.auc != null);
       bars($("#auc-unseen"), (un.length ? un.map((u) => ({ label: `${esc(u.held_out_generator)} · ${esc(u.model)}`, v: u.auc })) : (r.auc_by_generator || []).map((g) => ({ label: `${esc(g.generator)} · ${g.lang.toUpperCase()}`, v: g.auc })))
         .map((x) => Object.assign(x, { text: fmt(x.v, 3), color: css("--ink-2") })), { max: 1, ref: 0.5 });
-      $("#unseen-cap").textContent = un.length ? "AUC on the AI text of a generator left out of training: the honest number for a tool we did not simulate." : "Trained on a single generator, so this shows held-out AUC per generator instead.";
+      $("#unseen-cap").textContent = un.length ? "AUC on the AI text of a generator left out of training: the honest number for a tool we did not simulate." : "This run saw a single generator, so this shows its held-out AUC instead. A run on both generators gives the unseen-generator test.";
     };
     sel.addEventListener("change", () => { drawStats(); drawPrev(); drawAuc(); });
-    on("trained", () => { drawRuns(); drawStats(); drawPrev(); drawAuc(); }); wireExamples();
+    on("trained", () => { drawRuns(); drawRunsAfter(); drawStats(); drawPrev(); drawAuc(); }); wireExamples();
   }
   function examplesHtml() {
+    return "";                                   // examples are shown in "Generated training pairs" (generated())
     const X = D.examples || []; if (!X.length) return "";
     return `<div class="fig"><div class="hd"><h3>What a detector sees: a real speech and its AI version</h3><div class="ctl"><select id="ex-sel" aria-label="Example pair">${X.map((e, i) => `<option value="${i}">${e.lang.toUpperCase()} · ${esc(e.task)} · ${esc(e.generator)}</option>`).join("")}</select></div></div>
       <div class="bd"><div class="pair"><div><div class="tag">Human original (before 2022)</div><blockquote id="ex-h"></blockquote></div><div><div class="tag" id="ex-tag">AI version</div><blockquote id="ex-a"></blockquote></div></div></div>
@@ -615,6 +679,64 @@
   function wireExamples() { const s = $("#ex-sel"); if (!s) return; const X = D.examples;
     const show1 = () => { const e = X[+s.value]; $("#ex-h").textContent = e.human + " …"; $("#ex-a").textContent = e.ai + " …"; $("#ex-tag").textContent = `AI version · ${e.task} · ${e.generator}`; };
     s.addEventListener("change", show1); show1(); }
+
+
+  /* ===================================================== GENERATED PAIRS */
+  function generated() {
+    const G = (D.generated || []).map((g) => ({ ...g, examples: g.examples.slice() }));
+    // examples shipped with trained runs, attached to their generator
+    (D.examples || []).forEach((e) => { let g = G.find((x) => x.name === e.generator || x.preset === e.generator);
+      if (!g) { g = { name: e.generator, preset: "", model_id: e.generator, n_pairs: null, counts: {}, examples: [], source: "run examples" }; G.push(g); }
+      g.examples.push(e); });
+    const presets = ((D.presets || {}).generators || []);
+    const done = new Set(G.flatMap((g) => [g.name, g.preset]));
+    const waiting = presets.filter((p) => !done.has(p.name) && !G.some((g) => g.model_id === p.id));
+    const total = G.reduce((a, g) => a + (g.n_pairs || 0), 0);
+    const byLang = (l) => G.reduce((a, g) => a + Object.entries(g.counts || {}).filter(([k]) => k.startsWith(l + "|")).reduce((b, [, v]) => b + v, 0), 0);
+    $("#gen-stats").innerHTML = [
+      { w: "Generators", v: `${G.length} / ${G.length + waiting.length}`, k: "presets with pairs back from Colab" },
+      { w: "Pairs", v: int(total), k: "human / AI pairs, all generators" },
+      { w: "English", v: int(byLang("en")), k: "pairs from US Congress speeches" },
+      { w: "French", v: int(byLang("fr")), k: "pairs from Assemblée and Sénat speeches" },
+    ].map((c) => `<div class="stat"><div class="who">${c.w}</div><div class="v">${c.v}</div><div class="k">${c.k}</div></div>`).join("");
+    const TASKS = ["rewrite", "polish", "draft"];
+    const card = (g) => {
+      const max = Math.max(...Object.values(g.counts || {}), 1);
+      const cells = ["en", "fr"].map((l) => `<tr><th>${l.toUpperCase()}</th>${TASKS.map((t) => { const v = (g.counts || {})[`${l}|${t}`];
+        return `<td>${v != null ? `<span class="mb" style="width:${Math.round(v / max * 100)}%"></span><span class="mv">${v}</span>` : "–"}</td>`; }).join("")}</tr>`).join("");
+      return `<div class="gen-card"><div class="gc-top"><b>${esc(g.preset || g.name)}</b><span class="pill good">ready</span></div>
+        <div class="small">${esc(g.model_id || g.name)}</div>
+        <div class="gc-n"><span>${g.n_pairs != null ? int(g.n_pairs) : "–"}</span> pairs${g.n_long ? ` · ${int(g.n_long)} long` : ""}</div>
+        <table class="gc-t"><thead><tr><th></th>${TASKS.map((t) => `<th>${t}</th>`).join("")}</tr></thead><tbody>${cells}</tbody></table>
+        <div class="small">${esc(g.source || "")} · ${g.examples.length} example${g.examples.length === 1 ? "" : "s"}</div></div>`;
+    };
+    $("#gen-cards").innerHTML = G.map(card).join("") + waiting.map((p) => { const v0 = p.name === "qwen0.5b";
+      return `<div class="gen-card wait"><div class="gc-top"><b>${esc(p.name)}</b><span class="pill${v0 ? " acc" : ""}">${v0 ? "used by v0" : "waiting"}</span></div>
+      <div class="small">${esc(p.id)}</div><div class="gc-n"><span>${v0 ? "600" : "–"}</span> ${v0 ? "originals (first version)" : "pairs"}</div><p class="small" style="margin:6px 0 0">${v0 ? "Pairs behind the TF-IDF v0 detector; the cache is not on this machine, so no example is shown." : esc(p.note || "Not generated yet.")}</p></div>`; }).join("");
+    const withEx = G.filter((g) => g.examples.length);
+    if (!withEx.length) { $("#gen-viewer").style.display = "none"; return; }
+    const MW = D.marker_words || { en: [], fr: [] };
+    const stems = (l) => (MW[l] || []).map((w) => w.normalize("NFC").toLowerCase());
+    const mark = (text, l) => { const st = stems(l); let n = 0;
+      const html = esc(text).replace(/[\p{L}'-]+/gu, (w) => { const lw = w.toLowerCase();
+        if (st.some((s) => lw === s || (s.length > 4 && lw.startsWith(s.slice(0, Math.max(5, s.length - 2)))))) { n++; return `<mark>${w}</mark>`; } return w; });
+      return { html, n }; };
+    const gs = $("#gx-gen"), ps = $("#gx-pair");
+    gs.innerHTML = withEx.map((g, i) => `<option value="${i}">${esc(g.preset || g.name)}</option>`).join("");
+    const fillPairs = () => { const g = withEx[+gs.value]; ps.innerHTML = g.examples.map((e, i) => `<option value="${i}">${e.lang.toUpperCase()} · ${esc(e.task)}</option>`).join(""); showPair(); };
+    const showPair = () => {
+      const g = withEx[+gs.value], e = g.examples[+ps.value] || g.examples[0];
+      const H = mark(e.human, e.lang), A = mark(e.ai, e.lang);
+      const wh = e.human.split(/\s+/).length, wa = e.ai.split(/\s+/).length;
+      $("#gx-h").innerHTML = H.html + " …"; $("#gx-a").innerHTML = A.html + (e.ai.length >= 690 ? " …" : "");
+      $("#gx-htag").textContent = `Human original · ${wh} words shown`; $("#gx-atag").textContent = `AI version · ${e.task} · ${g.preset || g.name} · ${wa} words`;
+      const rh = H.n / wh * 100, ra = A.n / wa * 100, mx = Math.max(rh, ra, 1);
+      $("#gx-meter").innerHTML = `<div class="small" style="margin-bottom:6px"><b style="color:var(--ink)">Marker words per 100 words</b></div><div class="bars"></div>`;
+      bars($("#gx-meter .bars"), [{ label: "human", v: rh, text: `${fmt(rh, 1)} (${H.n})`, color: css("--ink-3") }, { label: "AI", v: ra, text: `${fmt(ra, 1)} (${A.n})`, color: css("--accent") }], { max: mx * 1.1 });
+    };
+    gs.addEventListener("change", fillPairs); ps.addEventListener("change", showPair); fillPairs();
+    on("trained", showPair);
+  }
 
   /* ================================================================ WHERE */
   function where() {
@@ -680,6 +802,7 @@
 
   /* ============================================================== chrome */
   function chrome() {
+    if (HAS_ZS) $$(".zs-nocap").forEach((e) => { e.hidden = true; });   // the "not run" notes go once scores exist
     const root = document.documentElement;
     try { const t = localStorage.getItem("t5-theme"); if (t) root.dataset.theme = t; } catch (e) { /* storage blocked */ }
     $("#theme").addEventListener("click", () => {
@@ -744,7 +867,7 @@
   function longPage() {
     const L = CMP.long; if (!L) { $("#ch-long").innerHTML = `<p class="small">Run <code>python -m src.t5_llm_detector long</code>.</p>`; return; }
     const main = L.meta.main_threshold; $("#long-thr").textContent = main;
-    $("#long-meta").innerHTML = `Main threshold: <b>${main} words</b> (sensitivity: ${L.meta.thresholds.join(", ")}) · speeches up to ${int(L.meta.max_words)} words · detectors re-calibrated within each length class`;
+    $("#long-meta").innerHTML = `Main threshold: <b>${main} words</b> (sensitivity: ${L.meta.thresholds.join(", ")}) · speeches up to ${int(L.meta.max_words)} words · same detectors and thresholds as on Detectors compared; only the speeches counted change`;
     const dets = [...new Set(L.summary.map((r) => r.detector))];
     $("#long-det").innerHTML = dets.map((d) => `<option value="${d}">${DETNAME[d] || d}</option>`).join("");
     $("#long-min").innerHTML = L.meta.thresholds.map((t) => `<option value="${t}"${t === main ? " selected" : ""}>≥ ${t} words</option>`).join("");
@@ -753,9 +876,9 @@
     const pick = (det, t, s) => L.prevalence.filter((r) => r.detector === det && r.min_words === t && r.source === s).sort((a, b) => a.half - b.half);
     const draw = () => {
       const det = $("#long-det").value, t = +$("#long-min").value, a = pick(det, t, src), b = pick(det, 100, src);
-      xy($("#ch-long"), { x: [2015, 2026.6], ref: det === "mixture" ? null : 1, zeroBase: true, endLabels: true, yLabel: "% flagged", tipFmt: (v) => pct(v, 2), yFmt: (v) => `${v} %`, xLabelFmt: (x) => halfFmt(x - 0.25),
+      xy($("#ch-long"), { x: [2015, 2026.6], ref: 1, zeroBase: true, endLabels: true, yLabel: "% flagged", tipFmt: (v) => pct(v, 2), yFmt: (v) => `${v} %`, xLabelFmt: (x) => halfFmt(x - 0.25),
         series: [{ name: `≥ ${t} words`, color: color(src), dots: true, r: 2.8, gap: 0.6, pts: a.map((r) => [r.half + 0.25, r.flagged_pct]), band: a.map((r) => [r.half + 0.25, r.ci_low, r.ci_high]), tip: (i) => ` <span style="opacity:.75">n ${int(a[i].n)}</span>` },
-          ...(t !== 100 ? [{ name: "≥ 100 words", color: css("--ink-3"), dash: true, width: 1.6, gap: 0.6, pts: b.map((r) => [r.half + 0.25, r.flagged_pct]) }] : [])].filter((x) => x.pts.length) });
+          ...(t !== 100 ? [{ name: "all speeches", color: css("--ink-3"), dash: true, width: 1.6, gap: 0.6, pts: b.map((r) => [r.half + 0.25, r.flagged_pct]) }] : [])].filter((x) => x.pts.length) });
       const sm = L.summary.filter((r) => r.detector === det);
       xy($("#ch-long-sens"), { x: [Math.min(...L.meta.thresholds) - 30, Math.max(...L.meta.thresholds) + 30], releases: false, ref: 1, zeroBase: true, endLabels: true, height: 280,
         xTicks: L.meta.thresholds, yLabel: "after / before", tipFmt: (v) => `×${fmt(v)}`, yFmt: (v) => `×${v}`, xLabelFmt: (x) => `≥ ${x} words`,
@@ -868,6 +991,6 @@
     on("institutions", () => { draw(); drawMix(); });
   }
 
-  buildNav(); chrome(); overview(); dataPage(); vocab(); trend(); themes(); patterns(); robustness(); detectors(); trained(); where(); logs(); gallery(); longPage(); themesTime(); countries(); institutionsPage();
+  buildNav(); chrome(); overview(); dataPage(); vocab(); trend(); themes(); patterns(); robustness(); detectors(); trained(); where(); logs(); gallery(); longPage(); themesTime(); countries(); institutionsPage(); generated();
   show(location.hash.slice(1) || "overview");
 })();

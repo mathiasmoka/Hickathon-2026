@@ -162,13 +162,36 @@ def eda_data() -> dict:
 
 
 # ------------------------------------------------------- detector runs ---
+def _short_gen(name: str) -> str:
+    """'qwen2.5-3b-instruct' -> 'Qwen 3B'."""
+    import re
+
+    m = re.match(r"qwen[\d.]*-([\d.]+b)", name)
+    if m:
+        return f"Qwen {m.group(1).upper()}"
+    return name.replace("-instruct", "").replace("-", " ")
+
+
 def _run_summary(web: dict) -> dict:
     """The subset of a run's web_data.json the page uses."""
     m = web.get("metrics", {})
     cfg = web.get("config", {})
+    run = web.get("run") or ""
+    # generators actually used (the config only says "all") and number of pairs, from the per-generator metrics
+    used: dict[str, int] = {}
+    for r in m.get("auc_by_generator", []):
+        used[r["generator"]] = used.get(r["generator"], 0) + int(r.get("n_ai") or 0)
+    det = cfg.get("detector", "")
+    enc = run.split("__")[0].split("-", 1)[1] if det in ("embed_lr", "finetune") and "-" in run.split("__")[0] else ""
+    short = {"tfidf_lr": "TF-IDF char", "tfidf_word_char_lr": "TF-IDF word+char", "embed_lr": "Embeddings + LR",
+             "finetune": "Fine-tuned"}.get(det, det)
+    gen_short = " + ".join(_short_gen(g) for g in used) or "?"
     return {
-        "run": web.get("run"), "generated": web.get("generated"),
-        "detector": cfg.get("detector"), "encoder": cfg.get("encoder"),
+        "run": run, "generated": web.get("generated"),
+        "label": f"{short}{f' ({enc})' if enc else ''} · {gen_short}",
+        "generators_used": used, "n_pairs": sum(used.values()),
+        "figures": [f"img/runs/{run}/{p.name}" for p in sorted((K.RUNS_DIR / run).glob("0*.png"))],
+        "detector": det, "encoder": enc or cfg.get("encoder"),
         "detector_label": K.DETECTORS.get(cfg.get("detector"), cfg.get("detector")),
         "generators": cfg.get("generators"), "tasks": cfg.get("tasks"), "fpr": cfg.get("fpr", 0.01),
         "auc": m.get("auc", {}), "tpr_at_fpr": m.get("tpr_at_fpr", {}),
@@ -180,6 +203,95 @@ def _run_summary(web: dict) -> dict:
         "crossings": web.get("crossings", []), "zero_shot": web.get("zero_shot", []),
         "top_features": m.get("top_features"),
     }
+
+
+# ------------------------------------------------- generated pairs (examples) ---
+EXAMPLES_DIR = K.RESULTS_DIR / "generator_examples"
+PER_CELL = 2          # examples kept per (generator, language, task)
+EXAMPLE_CHARS = 700
+
+
+def _preset(name: str) -> tuple[str, str]:
+    """('qwen3b', 'Qwen/Qwen2.5-3B-Instruct') for a cache / print name such as 'qwen2.5-3b-instruct'."""
+    for key, spec in K.GENERATORS.items():
+        if spec.name == name or key == name:
+            return key, spec.model_id
+    return "", name
+
+
+def parse_colab_print(text: str) -> dict[str, dict]:
+    """Parse the output of the Colab cell "What was generated" (one or several generators):
+
+        qwen2.5-3b-instruct: 680 pairs {('en', 'draft'): 114, ...}
+        --- en / draft ---
+        HUMAN: ...
+        AI: ...
+
+    Examples belong to the last generator header seen before them (the cell prints one example of the last cache).
+    """
+    import ast
+    import re
+
+    gens: dict[str, dict] = {}
+    cur = None
+    head = re.compile(r"^([\w.\-]+): (\d+) pairs(?: \((\d+) of [^)]*\))?\s*(\{.*\})\s*$")
+    blocks = re.split(r"^--- *(\w+) */ *(\w+) *---\s*$", text, flags=re.M)
+    for line in blocks[0].splitlines():
+        m = head.match(line.strip())
+        if m:
+            cur = m.group(1)
+            counts = ast.literal_eval(m.group(4))
+            gens[cur] = {"name": cur, "n_pairs": int(m.group(2)), "n_long": int(m.group(3)) if m.group(3) else None,
+                         "counts": {f"{lang}|{task}": int(v) for (lang, task), v in counts.items()}, "examples": []}
+    for lang, task, body in zip(blocks[1::3], blocks[2::3], blocks[3::3]):
+        h = re.search(r"HUMAN:\s*(.*?)\n\s*\nAI:", body, flags=re.S)
+        a_ = re.search(r"\nAI:\s*(.*)$", body, flags=re.S)
+        if cur and h and a_:
+            gens[cur]["examples"].append({"lang": lang, "task": task, "human": h.group(1).strip(),
+                                          "ai": a_.group(1).strip().split("\n\n")[0].strip()})
+        # a new generator header can follow an example in a multi-generator print
+        for line in body.splitlines():
+            m = head.match(line.strip())
+            if m:
+                cur = m.group(1)
+                counts = ast.literal_eval(m.group(4))
+                gens[cur] = {"name": cur, "n_pairs": int(m.group(2)), "n_long": int(m.group(3)) if m.group(3) else None,
+                             "counts": {f"{lg}|{tk}": int(v) for (lg, tk), v in counts.items()}, "examples": []}
+    return gens
+
+
+def generated_data() -> list[dict]:
+    """One entry per generator: pair counts per language x task and a few example pairs.
+
+    Sources, merged: the paraphrase caches (artifacts/t5_detector/paraphrases/*.parquet, after `unpack`) and the
+    pasted Colab printouts in reports/t5_detector/generator_examples/*.txt (when the caches are still on Drive).
+    """
+    gens: dict[str, dict] = {}
+    for path in sorted(EXAMPLES_DIR.glob("*.txt")):
+        for name, g in parse_colab_print(path.read_text(encoding="utf-8")).items():
+            g["source"] = f"Colab printout ({path.name})"
+            gens[name] = g
+    for path in sorted(K.PARAPHRASE_DIR.glob("*.parquet")):
+        d = pd.read_parquet(path)
+        name = path.stem
+        ex = []
+        for (lang, task), g in d.groupby(["lang", "task"]):
+            for _, r in g.sample(min(PER_CELL, len(g)), random_state=0).iterrows():
+                ex.append({"lang": lang, "task": task, "human": str(r["human"])[:EXAMPLE_CHARS],
+                           "ai": str(r["ai"])[:EXAMPLE_CHARS]})
+        gens[name] = {"name": name, "n_pairs": len(d), "source": f"cache ({path.name})",
+                      "n_long": int(d["n_words"].between(250, 450).sum()) if "n_words" in d else None,
+                      "counts": {f"{lang}|{task}": int(n) for (lang, task), n in d.groupby(["lang", "task"]).size().items()},
+                      "examples": ex}
+    out = []
+    for name, g in gens.items():
+        g["preset"], g["model_id"] = _preset(name)
+        for e in g["examples"]:
+            e["human"], e["ai"] = e["human"][:EXAMPLE_CHARS], e["ai"][:EXAMPLE_CHARS]
+            e["human_words"], e["ai_words"] = len(e["human"].split()), len(e["ai"].split())
+        out.append(g)
+    print(f"[site] generated pairs: {[(g['name'], g['n_pairs'], len(g['examples'])) for g in out] or 'none'}")
+    return sorted(out, key=lambda g: g["name"])
 
 
 def detector_data() -> dict:
@@ -220,6 +332,10 @@ def detector_data() -> dict:
         "detectors": K.DETECTORS, "tasks": list(K.TASKS),
     }
     out["baselines"] = baselines_data()
+    out["generated"] = generated_data()
+    from src.eda.t5_generative_ai.vocabulary import MARKERS
+    from .mixture import US_STYLE_MARKERS
+    out["marker_words"] = {"en": sorted(set(MARKERS["en"]) | set(US_STYLE_MARKERS)), "fr": sorted(MARKERS["fr"])}
     return out
 
 
