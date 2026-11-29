@@ -87,6 +87,7 @@ def main(argv=None) -> None:
     t.add_argument("--tag", default="")
 
     sub.add_parser("compare", help="rebuild runs_log.csv and reports/t5_detector/index.html from the run folders")
+    sub.add_parser("site", help="build the public web page (site/, GitHub Pages) from the EDA and detector outputs")
 
     sub.add_parser("bundle", help="local: zip code + speeches cache + caches for Colab (exports/)")
     k = sub.add_parser("pack", help="Colab: zip every output to bring back")
@@ -133,6 +134,10 @@ def main(argv=None) -> None:
         from src.t5_llm_detector.report import compare
 
         print(f"[report] {compare()}")
+    elif args.step == "site":
+        from src.t5_llm_detector.website import build
+
+        build()
     elif args.step == "bundle":
         from src.t5_llm_detector.colab import bundle
 
