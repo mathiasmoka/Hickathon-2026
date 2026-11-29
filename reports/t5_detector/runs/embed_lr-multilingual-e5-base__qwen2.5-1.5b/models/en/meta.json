@@ -1,0 +1,1 @@
+{"kind": "embed_lr", "encoder": {"model_id": "intfloat/multilingual-e5-base", "prefix": "query: ", "max_length": 384, "fp16_ok": true, "langs": ["en", "fr"], "note": "multilingual sentence embeddings"}}

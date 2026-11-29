@@ -1,0 +1,17 @@
+{
+  "time": "2026-11-29 13:18",
+  "run": "embed_lr-xlm-roberta-base__qwen2.5-0.5b_w250-450",
+  "detector": "embed_lr",
+  "encoder": "xlmr",
+  "generators": "qwen2.5-0.5b-instruct",
+  "tasks": "all",
+  "n_pairs": 335,
+  "auc_en": 0.89474,
+  "tpr1_en": 0.63522,
+  "auc_fr": 0.98308,
+  "tpr1_fr": 0.89205,
+  "auc_unseen_mean": null,
+  "after_assemblee": 2.04368,
+  "after_senat": 1.3011,
+  "after_us_congress": 1.38549
+}

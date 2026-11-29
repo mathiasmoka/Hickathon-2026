@@ -1,0 +1,17 @@
+{
+  "time": "2026-11-29 12:40",
+  "run": "embed_lr-multilingual-e5-base__qwen2.5-1.5b",
+  "detector": "embed_lr",
+  "encoder": "e5",
+  "generators": "qwen2.5-1.5b-instruct",
+  "tasks": "all",
+  "n_pairs": 999,
+  "auc_en": 0.96338,
+  "tpr1_en": 0.71,
+  "auc_fr": 0.91457,
+  "tpr1_fr": 0.51102,
+  "auc_unseen_mean": null,
+  "after_assemblee": 1.83971,
+  "after_senat": 1.7017,
+  "after_us_congress": 2.08813
+}

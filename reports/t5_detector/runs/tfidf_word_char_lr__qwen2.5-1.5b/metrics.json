@@ -1,0 +1,226 @@
+{
+  "auc": {
+    "en": 0.98474,
+    "fr": 0.9718
+  },
+  "tpr_at_fpr": {
+    "en": 0.894,
+    "fr": 0.87776
+  },
+  "auc_by_generator": [
+    {
+      "lang": "en",
+      "generator": "qwen2.5-1.5b-instruct",
+      "auc": 0.98474,
+      "tpr_at_fpr": 0.894,
+      "n_ai": 500
+    },
+    {
+      "lang": "fr",
+      "generator": "qwen2.5-1.5b-instruct",
+      "auc": 0.9718,
+      "tpr_at_fpr": 0.87776,
+      "n_ai": 499
+    }
+  ],
+  "auc_by_task": [
+    {
+      "lang": "en",
+      "task": "draft",
+      "auc": 1.0,
+      "tpr_at_fpr": 1.0,
+      "n_ai": 179
+    },
+    {
+      "lang": "en",
+      "task": "polish",
+      "auc": 0.95832,
+      "tpr_at_fpr": 0.74233,
+      "n_ai": 163
+    },
+    {
+      "lang": "en",
+      "task": "rewrite",
+      "auc": 0.99472,
+      "tpr_at_fpr": 0.93038,
+      "n_ai": 158
+    },
+    {
+      "lang": "fr",
+      "task": "draft",
+      "auc": 1.0,
+      "tpr_at_fpr": 1.0,
+      "n_ai": 157
+    },
+    {
+      "lang": "fr",
+      "task": "polish",
+      "auc": 0.93754,
+      "tpr_at_fpr": 0.74011,
+      "n_ai": 177
+    },
+    {
+      "lang": "fr",
+      "task": "rewrite",
+      "auc": 0.98171,
+      "tpr_at_fpr": 0.90909,
+      "n_ai": 165
+    }
+  ],
+  "unseen_generator": [],
+  "top_features": {
+    "en": {
+      "ai": [
+        "tfidfvectorizer-2__let us",
+        "tfidfvectorizer-2__stand",
+        "tfidfvectorizer-2__let",
+        "tfidfvectorizer-2__dedication",
+        "tfidfvectorizer-2__us",
+        "tfidfvectorizer-2__ensuring",
+        "tfidfvectorizer-2__stand here",
+        "tfidfvectorizer-2__speaker stand",
+        "tfidfvectorizer-2__significant",
+        "tfidfvectorizer-2__contributions",
+        "tfidfvectorizer-2__these",
+        "tfidfvectorizer-2__unwavering",
+        "tfidfvectorizer-2__our",
+        "tfidfvectorizer-2__deeply",
+        "tfidfvectorizer-2__extend",
+        "tfidfvectorizer-2__to address",
+        "tfidfvectorizer-2__of our",
+        "tfidfvectorizer-2__particularly",
+        "tfidfvectorizer-2__commitment",
+        "tfidfvectorizer-2__journey",
+        "tfidfvectorizer-2__crucial",
+        "tfidfvectorizer-2__address",
+        "tfidfvectorizer-2__commitment to",
+        "tfidfvectorizer-2__not just",
+        "tfidfvectorizer-2__thank you"
+      ],
+      "human": [
+        "tfidfvectorizer-2__speaker rise",
+        "tfidfvectorizer-2__mr",
+        "tfidfvectorizer-2__in the",
+        "tfidfvectorizer-2__so",
+        "tfidfvectorizer-2__will",
+        "tfidfvectorizer-2__rise today",
+        "tfidfvectorizer-2__rise",
+        "tfidfvectorizer-2__people",
+        "tfidfvectorizer-2__no",
+        "tfidfvectorizer-2__that",
+        "tfidfvectorizer-2__would",
+        "tfidfvectorizer-2__that is",
+        "tfidfvectorizer-2__what",
+        "tfidfvectorizer-2__be",
+        "tfidfvectorizer-2__of the",
+        "tfidfvectorizer-2__ask",
+        "tfidfvectorizer-2__years",
+        "tfidfvectorizer-2__want",
+        "tfidfvectorizer-1__--",
+        "tfidfvectorizer-2__first",
+        "tfidfvectorizer-2__know",
+        "tfidfvectorizer-2__time",
+        "tfidfvectorizer-2__was",
+        "tfidfvectorizer-2__do",
+        "tfidfvectorizer-2__back"
+      ]
+    },
+    "fr": {
+      "ai": [
+        "tfidfvectorizer-2__cette",
+        "tfidfvectorizer-2__crucial",
+        "tfidfvectorizer-2__cependant",
+        "tfidfvectorizer-2__ces",
+        "tfidfvectorizer-2__tout en",
+        "tfidfvectorizer-2__il est",
+        "tfidfvectorizer-2__concernant",
+        "tfidfvectorizer-2__pourrait",
+        "tfidfvectorizer-2__notre",
+        "tfidfvectorizer-2__est crucial",
+        "tfidfvectorizer-2__approche",
+        "tfidfvectorizer-1__ \"",
+        "tfidfvectorizer-2__clarifier",
+        "tfidfvectorizer-2__je",
+        "tfidfvectorizer-2__je suis",
+        "tfidfvectorizer-2__cette mesure",
+        "tfidfvectorizer-2__citoyens",
+        "tfidfvectorizer-2__sa",
+        "tfidfvectorizer-2__face",
+        "tfidfvectorizer-2__nous devons",
+        "tfidfvectorizer-2__devons",
+        "tfidfvectorizer-2__situation",
+        "tfidfvectorizer-2__crucial de",
+        "tfidfvectorizer-2__assurer",
+        "tfidfvectorizer-1__\" "
+      ],
+      "human": [
+        "tfidfvectorizer-2__au",
+        "tfidfvectorizer-2__vous",
+        "tfidfvectorizer-2__qu",
+        "tfidfvectorizer-1__ \u2013",
+        "tfidfvectorizer-2__on",
+        "tfidfvectorizer-2__tr\u00e8s",
+        "tfidfvectorizer-1__\u2013 ",
+        "tfidfvectorizer-1__ \u2013 ",
+        "tfidfvectorizer-2__ailleurs",
+        "tfidfvectorizer-2__or",
+        "tfidfvectorizer-2__qu il",
+        "tfidfvectorizer-2__cet",
+        "tfidfvectorizer-2__fait",
+        "tfidfvectorizer-2__que vous",
+        "tfidfvectorizer-2__ne",
+        "tfidfvectorizer-2__m\u00eame",
+        "tfidfvectorizer-2__faut",
+        "tfidfvectorizer-2__le",
+        "tfidfvectorizer-2__avez",
+        "tfidfvectorizer-1__ez",
+        "tfidfvectorizer-2__cas",
+        "tfidfvectorizer-1__\u00ab ",
+        "tfidfvectorizer-2__que",
+        "tfidfvectorizer-2__dire",
+        "tfidfvectorizer-2__de la"
+      ]
+    }
+  },
+  "thresholds": {
+    "en": 0.50694,
+    "fr": 0.51838
+  },
+  "flagged_before_pct": {
+    "assemblee": 1.21937,
+    "senat": 0.87098,
+    "us_congress": 0.85919
+  },
+  "flagged_after_pct": {
+    "assemblee": 2.36957,
+    "senat": 1.76917,
+    "us_congress": 4.61465
+  },
+  "corrected_after_pct": {
+    "assemblee": 1.57829,
+    "senat": 0.88639,
+    "us_congress": 4.08898
+  },
+  "mixture": {
+    "fits": [
+      {
+        "index": "placebo 2021-22 vs 2017-20",
+        "alpha (MLE)": 0.40338,
+        "likelihood-ratio stat vs all-human": 103.75432
+      },
+      {
+        "index": "2023 vs 2019-22",
+        "alpha (MLE)": 0.02474,
+        "likelihood-ratio stat vs all-human": 289.51007
+      },
+      {
+        "index": "2024 vs 2019-22",
+        "alpha (MLE)": 0.11948,
+        "likelihood-ratio stat vs all-human": 2193.26534
+      }
+    ],
+    "floor": 0.04659,
+    "spearman_all": 0.29808,
+    "spearman_post": 0.36764
+  }
+}

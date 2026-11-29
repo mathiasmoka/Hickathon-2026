@@ -1,0 +1,107 @@
+
+===== 2026-11-29 12:15:51  /content/hackathon/src/t5_llm_detector/__main__.py train --detector tfidf_word_char_lr
+{"detector": "tfidf_word_char_lr", "encoder": "xlmr", "generators": ["all"], "tasks": ["all"], "per_lang": true, "max_words": 300, "strip_stage": true, "cv_folds": 5, "C_reg": 2.0, "epochs": 3, "lr": 2e-05, "batch_size": 16, "grad_accum": 1, "fpr": 0.01, "apply_words": [120, 350], "apply_max_per_cell": null, "seed": 0, "tag": "", "extra": {}}
+[t5 run] tfidf_word_char_lr__all -> /content/hackathon/reports/t5_detector/runs/tfidf_word_char_lr__all
+[t5 run] 1,998 texts (999 AI, 999 human); generators ['qwen2.5-1.5b-instruct'], tasks {'polish': 340, 'draft': 336, 'rewrite': 323}
+[t5 cv] en: fold 1/5 (3s)
+[t5 cv] en: fold 2/5 (6s)
+[t5 cv] en: fold 3/5 (11s)
+Traceback (most recent call last):
+  File "/content/hackathon/src/common/runlog.py", line 50, in tee_log
+    yield path
+  File "/content/hackathon/src/t5_llm_detector/report.py", line 71, in train_run
+    models, oof = E.cross_validate(cfg, table)
+                  ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/content/hackathon/src/t5_llm_detector/evaluate.py", line 60, in cross_validate
+    score[te] = _fit_predict(cfg, enc, X[tr], y[tr], X[te])
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/hackathon/src/t5_llm_detector/evaluate.py", line 41, in _fit_predict
+    det = make_detector(cfg, enc).fit(X_tr, y_tr)
+  File "/content/hackathon/src/t5_llm_detector/detectors.py", line 42, in fit
+    self.pipe.fit(list(texts), np.asarray(y))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/base.py", line 1389, in wrapper
+    return fit_method(estimator, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/pipeline.py", line 654, in fit
+    Xt = self._fit(X, y, routed_params, raw_params=params)
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/pipeline.py", line 588, in _fit
+    X, fitted_transformer = fit_transform_one_cached(
+                            ~~~~~~~~~~~~~~~~~~~~~~~~^
+        cloned_transformer,
+        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        params=step_params,
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/joblib/memory.py", line 331, in __call__
+    return self.func(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/pipeline.py", line 1551, in _fit_transform_one
+    res = transformer.fit_transform(X, y, **params.get("fit_transform", {}))
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/utils/_set_output.py", line 319, in wrapped
+    data_to_wrap = f(self, X, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/pipeline.py", line 1974, in fit_transform
+    results = self._parallel_func(X, y, _fit_transform_one, routed_params)
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/pipeline.py", line 1996, in _parallel_func
+    return Parallel(n_jobs=self.n_jobs)(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        delayed(func)(
+        ^^^^^^^^^^^^^^
+    ...<8 lines>...
+        for idx, (name, transformer, weight) in enumerate(transformers, 1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/utils/parallel.py", line 77, in __call__
+    return super().__call__(iterable_with_config)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/joblib/parallel.py", line 2012, in __call__
+    return output if self.return_generator else list(output)
+                                                ~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/joblib/parallel.py", line 1940, in _get_sequential_output
+    res = func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/utils/parallel.py", line 139, in __call__
+    return self.function(*args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/pipeline.py", line 1551, in _fit_transform_one
+    res = transformer.fit_transform(X, y, **params.get("fit_transform", {}))
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/feature_extraction/text.py", line 2104, in fit_transform
+    X = super().fit_transform(raw_documents)
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/base.py", line 1389, in wrapper
+    return fit_method(estimator, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/feature_extraction/text.py", line 1376, in fit_transform
+    vocabulary, X = self._count_vocab(raw_documents, self.fixed_vocabulary_)
+                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/feature_extraction/text.py", line 1275, in _count_vocab
+    values.extend(feature_counter.values())
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+===== end 12:16:05
+
+===== 2026-11-29 12:26:43  /content/hackathon/src/t5_llm_detector/__main__.py train --detector tfidf_word_char_lr
+{"detector": "tfidf_word_char_lr", "encoder": "xlmr", "generators": ["all"], "tasks": ["all"], "per_lang": true, "max_words": 300, "strip_stage": true, "cv_folds": 5, "C_reg": 2.0, "epochs": 3, "lr": 2e-05, "batch_size": 16, "grad_accum": 1, "fpr": 0.01, "apply_words": [120, 350], "apply_max_per_cell": null, "seed": 0, "tag": "", "extra": {}}
+[t5 run] tfidf_word_char_lr__all -> /content/hackathon/reports/t5_detector/runs/tfidf_word_char_lr__all
+[t5 run] 1,998 texts (999 AI, 999 human); generators ['qwen2.5-1.5b-instruct'], tasks {'polish': 340, 'draft': 336, 'rewrite': 323}
+[t5 cv] en: fold 1/5 (3s)
+[t5 cv] en: fold 2/5 (7s)
+[t5 cv] en: fold 3/5 (11s)
+[t5 cv] en: fold 4/5 (14s)
+[t5 cv] en: fold 5/5 (17s)
+[t5 cv] en: final detector fitted on 1,000 texts (500 AI)
+[t5 cv] fr: fold 1/5 (3s)
+[t5 cv] fr: fold 2/5 (6s)
+[t5 cv] fr: fold 3/5 (9s)
+[t5 cv] fr: fold 4/5 (13s)
+[t5 cv] fr: fold 5/5 (17s)
+[t5 cv] fr: final detector fitted on 998 texts (499 AI)
+[t5 run] out-of-fold AUC {'en': 0.984744, 'fr': 0.9717973020188673}, TPR at 1% FPR {'en': 0.894, 'fr': 0.8777555110220441}
+[save] /content/hackathon/reports/t5_detector/runs/tfidf_word_char_lr__all/models
+[t5 apply] en: 20,356 real speeches scored in 57s
+[t5 apply] fr: 46,562 real speeches scored in 124s
+[t5 run] % flagged before {'assemblee': 1.22, 'senat': 0.87, 'us_congress': 0.86} -> after {'assemblee': 2.37, 'senat': 1.77, 'us_congress': 4.61}
+[t5 mixture] alpha 2024 = 0.119; false-positive floor (pre-release mean) 0.047
+[t5 run] runs log (1 runs) -> /content/hackathon/reports/t5_detector/runs_log.csv
+[report] /content/hackathon/reports/t5_detector/runs/tfidf_word_char_lr__all/index.html
+[t5 run] done: /content/hackathon/reports/t5_detector/runs/tfidf_word_char_lr__all/index.html
+===== end 12:31:32

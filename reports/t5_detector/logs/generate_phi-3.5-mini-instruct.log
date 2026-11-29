@@ -1,0 +1,6 @@
+
+===== 2026-11-29 09:04:03  /content/hackathon/src/t5_llm_detector/__main__.py generate --generator phi3.5 --n-per-lang 500 --batch 8
+GenConfig(generator='phi3.5', n_per_lang=500, tasks=('rewrite', 'polish', 'draft'), words=(120, 350), batch=8, temperature=0.7, top_p=0.9, seed=0)
+[t5 gen] microsoft/Phi-3.5-mini-instruct: 0 done, 1000 to generate -> /content/hackathon/artifacts/t5_detector/paraphrases/phi-3.5-mini-instruct.parquet
+[t5 gen] tasks {'polish': 341, 'draft': 336, 'rewrite': 323}, languages {'en': 500, 'fr': 500}
+===== end 09:04:14

@@ -1,0 +1,32 @@
+{
+  "detector": "embed_lr",
+  "encoder": "xlmr",
+  "generators": [
+    "qwen2.5-0.5b-instruct"
+  ],
+  "tasks": [
+    "all"
+  ],
+  "per_lang": true,
+  "max_words": 450,
+  "strip_stage": true,
+  "cv_folds": 5,
+  "C_reg": 2.0,
+  "epochs": 3,
+  "lr": 2e-05,
+  "batch_size": 16,
+  "grad_accum": 1,
+  "fpr": 0.01,
+  "apply_words": [
+    120,
+    350
+  ],
+  "speech_words": [
+    250,
+    450
+  ],
+  "apply_max_per_cell": 2000,
+  "seed": 0,
+  "tag": "",
+  "extra": {}
+}

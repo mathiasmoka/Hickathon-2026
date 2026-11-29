@@ -1,0 +1,42 @@
+
+===== 2026-11-29 12:31:33  /content/hackathon/src/t5_llm_detector/__main__.py train --detector embed_lr --encoder e5
+{"detector": "embed_lr", "encoder": "e5", "generators": ["all"], "tasks": ["all"], "per_lang": true, "max_words": 300, "strip_stage": true, "cv_folds": 5, "C_reg": 2.0, "epochs": 3, "lr": 2e-05, "batch_size": 16, "grad_accum": 1, "fpr": 0.01, "apply_words": [120, 350], "apply_max_per_cell": 2000, "seed": 0, "tag": "", "extra": {}}
+[t5 run] embed_lr-multilingual-e5-base__all -> /content/hackathon/reports/t5_detector/runs/embed_lr-multilingual-e5-base__all
+[t5 run] 1,998 texts (999 AI, 999 human); generators ['qwen2.5-1.5b-instruct'], tasks {'polish': 340, 'draft': 336, 'rewrite': 323}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 16806.61it/s]
+[t5 embed] intfloat/multilingual-e5-base on cuda (fp16 autocast)
+[t5 cv] en: fold 1/5 (33s)
+[t5 cv] en: fold 2/5 (33s)
+[t5 cv] en: fold 3/5 (33s)
+[t5 cv] en: fold 4/5 (34s)
+[t5 cv] en: fold 5/5 (34s)
+[t5 cv] en: final detector fitted on 1,000 texts (500 AI)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 17716.64it/s]
+[t5 embed] intfloat/multilingual-e5-base on cuda (fp16 autocast)
+[t5 cv] fr: fold 1/5 (13s)
+[t5 cv] fr: fold 2/5 (14s)
+[t5 cv] fr: fold 3/5 (14s)
+[t5 cv] fr: fold 4/5 (14s)
+[t5 cv] fr: fold 5/5 (15s)
+[t5 cv] fr: final detector fitted on 998 texts (499 AI)
+[t5 run] out-of-fold AUC {'en': 0.9633839999999999, 'fr': 0.914574640262489}, TPR at 1% FPR {'en': 0.71, 'fr': 0.5110220440881763}
+[save] /content/hackathon/reports/t5_detector/runs/embed_lr-multilingual-e5-base__all/models
+[t5 embed] 6,400/20,356 texts, 24s
+[t5 embed] 12,800/20,356 texts, 57s
+[t5 embed] 19,200/20,356 texts, 101s
+[t5 apply] en: 20,356 real speeches scored in 113s
+[t5 embed] 6,400/46,491 texts, 27s
+[t5 embed] 12,800/46,491 texts, 57s
+[t5 embed] 19,200/46,491 texts, 92s
+[t5 embed] 25,600/46,491 texts, 132s
+[t5 embed] 32,000/46,491 texts, 175s
+[t5 embed] 38,400/46,491 texts, 221s
+[t5 embed] 44,800/46,491 texts, 267s
+[t5 apply] fr: 46,491 real speeches scored in 285s
+[t5 run] % flagged before {'assemblee': 1.14, 'senat': 1.01, 'us_congress': 1.17} -> after {'assemblee': 1.84, 'senat': 1.7, 'us_congress': 2.09}
+[t5 mixture] alpha 2024 = 0.119; false-positive floor (pre-release mean) 0.047
+[t5 run] runs log (2 runs) -> /content/hackathon/reports/t5_detector/runs_log.csv
+[report] /content/hackathon/reports/t5_detector/runs/embed_lr-multilingual-e5-base__all/index.html
+[t5 run] done: /content/hackathon/reports/t5_detector/runs/embed_lr-multilingual-e5-base__all/index.html
+===== end 12:40:04

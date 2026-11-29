@@ -1,0 +1,128 @@
+
+===== 2026-11-29 09:01:11  /content/hackathon/src/t5_llm_detector/__main__.py generate --generator qwen3b --n-per-lang 500 --batch 8
+GenConfig(generator='qwen3b', n_per_lang=500, tasks=('rewrite', 'polish', 'draft'), words=(120, 350), batch=8, temperature=0.7, top_p=0.9, seed=0)
+[t5 gen] Qwen/Qwen2.5-3B-Instruct: 0 done, 1000 to generate -> /content/hackathon/artifacts/t5_detector/paraphrases/qwen2.5-3b-instruct.parquet
+[t5 gen] tasks {'polish': 341, 'draft': 336, 'rewrite': 323}, languages {'en': 500, 'fr': 500}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0% 0/2 [00:00<?, ?it/s]Fetching 2 files:  50% 1/2 [00:45<00:45, 45.23s/it]Fetching 2 files: 100% 2/2 [01:04<00:00, 30.15s/it]Fetching 2 files: 100% 2/2 [01:04<00:00, 32.41s/it]
+Loading weights:   0% 0/434 [00:00<?, ?it/s]Loading weights:  29% 125/434 [00:00<00:00, 1233.18it/s]Loading weights:  57% 249/434 [00:00<00:00, 741.51it/s] Loading weights:  77% 334/434 [00:00<00:00, 763.62it/s]Loading weights:  96% 417/434 [00:00<00:00, 663.86it/s]Loading weights: 100% 434/434 [00:00<00:00, 748.21it/s]
+[lm] Qwen/Qwen2.5-3B-Instruct on cuda (torch.bfloat16, full, 3.09B params)
+[lm] GPU memory allocated 5.9 GB
+Traceback (most recent call last):
+  File "/content/hackathon/src/common/runlog.py", line 50, in tee_log
+    yield path
+  File "/content/hackathon/src/t5_llm_detector/__main__.py", line 113, in main
+    generate(cfg, offline=args.offline)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/hackathon/src/t5_llm_detector/generate.py", line 50, in generate
+    texts = chat_generate(tok, model, device, msgs, max_new, cfg.temperature, cfg.top_p)
+  File "/content/hackathon/src/t5_llm_detector/lm.py", line 83, in chat_generate
+    out = model.generate(**enc, max_new_tokens=max_new_tokens, do_sample=True, temperature=temperature,
+                         top_p=top_p, repetition_penalty=1.05, pad_token_id=tok.pad_token_id)
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/generation/utils.py", line 3000, in generate
+    result = decoding_method(
+        self,
+    ...<5 lines>...
+        **model_kwargs,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/generation/utils.py", line 3281, in _sample
+    this_peer_finished = stop_check(unfinished_sequences, next_tokens, input_ids.shape[1])
+  File "/usr/local/lib/python3.13/dist-packages/transformers/generation/utils.py", line 396, in __call__
+    return bool(unfinished_sequences.max() == 0)
+KeyboardInterrupt
+===== end 09:03:59
+
+===== 2026-11-29 09:07:28  /content/hackathon/src/t5_llm_detector/__main__.py generate --generator qwen3b --n-per-lang 500 --batch 8
+GenConfig(generator='qwen3b', n_per_lang=500, tasks=('rewrite', 'polish', 'draft'), words=(120, 350), batch=8, temperature=0.7, top_p=0.9, seed=0)
+[t5 gen] Qwen/Qwen2.5-3B-Instruct: 0 done, 1000 to generate -> /content/hackathon/artifacts/t5_detector/paraphrases/qwen2.5-3b-instruct.parquet
+[t5 gen] tasks {'polish': 341, 'draft': 336, 'rewrite': 323}, languages {'en': 500, 'fr': 500}
+Loading weights:   0% 0/434 [00:00<?, ?it/s]Loading weights:  30% 130/434 [00:00<00:00, 982.37it/s]Loading weights: 100% 434/434 [00:00<00:00, 2296.43it/s]
+[lm] Qwen/Qwen2.5-3B-Instruct on cuda (torch.bfloat16, full, 3.09B params)
+[lm] GPU memory allocated 5.9 GB
+[t5 gen] 8/1000 AI versions, 68s, ~141 min left
+[t5 gen] 16/1000 AI versions, 133s, ~136 min left
+[t5 gen] 24/1000 AI versions, 184s, ~125 min left
+[t5 gen] 32/1000 AI versions, 236s, ~119 min left
+[t5 gen] 40/1000 AI versions, 304s, ~122 min left
+[t5 gen] 48/1000 AI versions, 373s, ~123 min left
+[t5 gen] 56/1000 AI versions, 425s, ~119 min left
+[t5 gen] 64/1000 AI versions, 486s, ~118 min left
+[t5 gen] 72/1000 AI versions, 541s, ~116 min left
+[t5 gen] 80/1000 AI versions, 597s, ~114 min left
+[t5 gen] 88/1000 AI versions, 650s, ~112 min left
+[t5 gen] 96/1000 AI versions, 706s, ~111 min left
+[t5 gen] 104/1000 AI versions, 762s, ~109 min left
+[t5 gen] 112/1000 AI versions, 821s, ~108 min left
+[t5 gen] 120/1000 AI versions, 873s, ~107 min left
+[t5 gen] 128/1000 AI versions, 923s, ~105 min left
+[t5 gen] 136/1000 AI versions, 973s, ~103 min left
+[t5 gen] 144/1000 AI versions, 1033s, ~102 min left
+[t5 gen] 152/1000 AI versions, 1094s, ~102 min left
+[t5 gen] 160/1000 AI versions, 1154s, ~101 min left
+[t5 gen] 168/1000 AI versions, 1223s, ~101 min left
+[t5 gen] 176/1000 AI versions, 1291s, ~101 min left
+[t5 gen] 184/1000 AI versions, 1389s, ~103 min left
+[t5 gen] 192/1000 AI versions, 1485s, ~104 min left
+[t5 gen] 200/1000 AI versions, 1550s, ~103 min left
+[t5 gen] 208/1000 AI versions, 1646s, ~104 min left
+[t5 gen] 216/1000 AI versions, 1709s, ~103 min left
+[t5 gen] 224/1000 AI versions, 1771s, ~102 min left
+[t5 gen] 232/1000 AI versions, 1852s, ~102 min left
+[t5 gen] 240/1000 AI versions, 1930s, ~102 min left
+[t5 gen] 248/1000 AI versions, 2001s, ~101 min left
+[t5 gen] 256/1000 AI versions, 2074s, ~100 min left
+[t5 gen] 264/1000 AI versions, 2134s, ~99 min left
+[t5 gen] 272/1000 AI versions, 2188s, ~98 min left
+[t5 gen] 280/1000 AI versions, 2260s, ~97 min left
+[t5 gen] 288/1000 AI versions, 2327s, ~96 min left
+[t5 gen] 296/1000 AI versions, 2386s, ~95 min left
+[t5 gen] 304/1000 AI versions, 2454s, ~94 min left
+[t5 gen] 312/1000 AI versions, 2522s, ~93 min left
+[t5 gen] 320/1000 AI versions, 2589s, ~92 min left
+[t5 gen] 328/1000 AI versions, 2661s, ~91 min left
+[t5 gen] 336/1000 AI versions, 2724s, ~90 min left
+[t5 gen] 344/1000 AI versions, 2802s, ~89 min left
+[t5 gen] 352/1000 AI versions, 2876s, ~88 min left
+[t5 gen] 360/1000 AI versions, 2942s, ~87 min left
+[t5 gen] 368/1000 AI versions, 3040s, ~87 min left
+[t5 gen] 376/1000 AI versions, 3118s, ~86 min left
+[t5 gen] 384/1000 AI versions, 3235s, ~87 min left
+[t5 gen] 392/1000 AI versions, 3328s, ~86 min left
+[t5 gen] 400/1000 AI versions, 3407s, ~85 min left
+[t5 gen] 408/1000 AI versions, 3489s, ~84 min left
+[t5 gen] 416/1000 AI versions, 3577s, ~84 min left
+[t5 gen] 424/1000 AI versions, 3650s, ~83 min left
+[t5 gen] 432/1000 AI versions, 3724s, ~82 min left
+[t5 gen] 440/1000 AI versions, 3804s, ~81 min left
+[t5 gen] 448/1000 AI versions, 3890s, ~80 min left
+[t5 gen] 456/1000 AI versions, 3972s, ~79 min left
+[t5 gen] 464/1000 AI versions, 4090s, ~79 min left
+[t5 gen] 472/1000 AI versions, 4178s, ~78 min left
+[t5 gen] 480/1000 AI versions, 4273s, ~77 min left
+[t5 gen] 488/1000 AI versions, 4356s, ~76 min left
+[t5 gen] 496/1000 AI versions, 4440s, ~75 min left
+[t5 gen] 504/1000 AI versions, 4528s, ~74 min left
+[t5 gen] 512/1000 AI versions, 4604s, ~73 min left
+[t5 gen] 520/1000 AI versions, 4685s, ~72 min left
+[t5 gen] 528/1000 AI versions, 4784s, ~71 min left
+[t5 gen] 536/1000 AI versions, 4866s, ~70 min left
+[t5 gen] 544/1000 AI versions, 4951s, ~69 min left
+[t5 gen] 552/1000 AI versions, 5039s, ~68 min left
+[t5 gen] 560/1000 AI versions, 5124s, ~67 min left
+[t5 gen] 568/1000 AI versions, 5213s, ~66 min left
+[t5 gen] 576/1000 AI versions, 5311s, ~65 min left
+[t5 gen] 584/1000 AI versions, 5413s, ~64 min left
+[t5 gen] 592/1000 AI versions, 5492s, ~63 min left
+[t5 gen] 600/1000 AI versions, 5578s, ~62 min left
+[t5 gen] 608/1000 AI versions, 5691s, ~61 min left
+[t5 gen] 616/1000 AI versions, 5797s, ~60 min left
+[t5 gen] 624/1000 AI versions, 5888s, ~59 min left
+[t5 gen] 632/1000 AI versions, 6015s, ~58 min left
+[t5 gen] 640/1000 AI versions, 6122s, ~57 min left
+[t5 gen] 648/1000 AI versions, 6228s, ~56 min left
+[t5 gen] 656/1000 AI versions, 6323s, ~55 min left
+[t5 gen] 664/1000 AI versions, 6422s, ~54 min left
+[t5 gen] 672/1000 AI versions, 6512s, ~53 min left
+[t5 gen] 680/1000 AI versions, 6618s, ~52 min left

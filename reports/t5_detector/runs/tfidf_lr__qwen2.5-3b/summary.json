@@ -1,0 +1,17 @@
+{
+  "time": "2026-11-29 12:30",
+  "run": "tfidf_lr__qwen2.5-3b",
+  "detector": "tfidf_lr",
+  "encoder": "",
+  "generators": "qwen2.5-3b-instruct",
+  "tasks": "all",
+  "n_pairs": 680,
+  "auc_en": 0.89452,
+  "tpr1_en": 0.50323,
+  "auc_fr": 0.93294,
+  "tpr1_fr": 0.64865,
+  "auc_unseen_mean": null,
+  "after_assemblee": 1.42375,
+  "after_senat": 2.13821,
+  "after_us_congress": 2.83316
+}

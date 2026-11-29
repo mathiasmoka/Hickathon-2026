@@ -1,0 +1,25 @@
+
+===== 2026-11-29 13:01:02  /content/hackathon/src/t5_llm_detector/__main__.py perplexity --scorer qwen1.5b --long
+[t5 ppl] speeches of 250-450 words: 8,229 real, 253 pairs
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0% 0/338 [00:00<?, ?it/s]Loading weights: 100% 338/338 [00:00<00:00, 4195.67it/s]
+[lm] Qwen/Qwen2.5-1.5B-Instruct on cuda (torch.bfloat16, full, 1.54B params)
+[lm] GPU memory allocated 2.9 GB
+Loading weights:   0% 0/338 [00:00<?, ?it/s]Loading weights:  49% 165/338 [00:00<00:00, 1097.83it/s]Loading weights:  81% 275/338 [00:00<00:00, 977.74it/s] Loading weights: 100% 338/338 [00:00<00:00, 1206.48it/s]
+[lm] Qwen/Qwen2.5-1.5B on cuda (torch.bfloat16, full, 1.54B params)
+[lm] GPU memory allocated 5.8 GB
+Traceback (most recent call last):
+  File "/content/hackathon/src/common/runlog.py", line 50, in tee_log
+    yield path
+  File "/content/hackathon/src/t5_llm_detector/__main__.py", line 133, in main
+    perplexity(args.scorer, binoculars=not args.no_binoculars, per_cell=args.per_cell, batch=args.batch,
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               long=args.long, offline=args.offline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/hackathon/src/t5_llm_detector/perplexity.py", line 63, in perplexity
+    scores = token_stats(data["text"].tolist(), tok, performer, device, observer, max_tokens, batch)
+  File "/content/hackathon/src/t5_llm_detector/lm.py", line 113, in token_stats
+    nll_m = torch.where(mask, nll, torch.nan).cpu().numpy()
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+KeyboardInterrupt
+===== end 13:05:18

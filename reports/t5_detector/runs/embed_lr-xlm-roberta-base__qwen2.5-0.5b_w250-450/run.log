@@ -1,0 +1,57 @@
+
+===== 2026-11-29 13:15:31  /content/hackathon/src/t5_llm_detector/__main__.py train --detector embed_lr --encoder xlmr --long
+{"detector": "embed_lr", "encoder": "xlmr", "generators": ["all"], "tasks": ["all"], "per_lang": true, "max_words": 450, "strip_stage": true, "cv_folds": 5, "C_reg": 2.0, "epochs": 3, "lr": 2e-05, "batch_size": 16, "grad_accum": 1, "fpr": 0.01, "apply_words": [120, 350], "speech_words": [250, 450], "apply_max_per_cell": 2000, "seed": 0, "tag": "", "extra": {}}
+[t5 run] embed_lr-xlm-roberta-base__all_w250-450 -> /content/hackathon/reports/t5_detector/runs/embed_lr-xlm-roberta-base__all_w250-450
+[t5 run] speeches of 250-450 words only: 335 of 335 pairs (more with `generate --long`); real speeches scored in the same range
+[t5 run] 670 texts (335 AI, 335 human); generators ['qwen2.5-0.5b-instruct'], tasks {'draft': 120, 'rewrite': 108, 'polish': 107}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4770.29it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: FacebookAI/xlm-roberta-base
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[t5 embed] FacebookAI/xlm-roberta-base on cuda (fp16 autocast)
+[t5 cv] en: fold 1/5 (22s)
+[t5 cv] en: fold 2/5 (22s)
+[t5 cv] en: fold 3/5 (22s)
+[t5 cv] en: fold 4/5 (22s)
+[t5 cv] en: fold 5/5 (22s)
+[t5 cv] en: final detector fitted on 318 texts (159 AI)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 16953.74it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: FacebookAI/xlm-roberta-base
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[t5 embed] FacebookAI/xlm-roberta-base on cuda (fp16 autocast)
+[t5 cv] fr: fold 1/5 (6s)
+[t5 cv] fr: fold 2/5 (6s)
+[t5 cv] fr: fold 3/5 (6s)
+[t5 cv] fr: fold 4/5 (6s)
+[t5 cv] fr: fold 5/5 (6s)
+[t5 cv] fr: final detector fitted on 352 texts (176 AI)
+[t5 run] out-of-fold AUC {'en': 0.8947430876943159, 'fr': 0.9830836776859504}, TPR at 1% FPR {'en': 0.6352201257861635, 'fr': 0.8920454545454546}
+[save] /content/hackathon/reports/t5_detector/runs/embed_lr-xlm-roberta-base__all_w250-450/models
+[t5 embed] 6,400/7,882 texts, 43s
+[t5 apply] en: 7,882 real speeches scored in 55s
+[t5 embed] 6,400/11,562 texts, 44s
+[t5 apply] fr: 11,562 real speeches scored in 82s
+[t5 run] % flagged before {'assemblee': 1.34, 'senat': 0.75, 'us_congress': 1.5} -> after {'assemblee': 2.04, 'senat': 1.3, 'us_congress': 1.39}
+[t5 mixture] alpha 2024 = 0.119; false-positive floor (pre-release mean) 0.047
+[t5 run] runs log (2 runs) -> /content/hackathon/reports/t5_detector/runs_log.csv
+[report] /content/hackathon/reports/t5_detector/runs/embed_lr-xlm-roberta-base__all_w250-450/index.html
+[t5 run] done: /content/hackathon/reports/t5_detector/runs/embed_lr-xlm-roberta-base__all_w250-450/index.html
+===== end 13:18:51

@@ -1,0 +1,6 @@
+qwen2.5-3b-instruct: 680 pairs {('en', 'draft'): 114, ('en', 'polish'): 99, ('en', 'rewrite'): 97, ('fr', 'draft'): 116, ('fr', 'polish'): 131, ('fr', 'rewrite'): 123}
+
+--- en / draft ---
+HUMAN: Mr. SHELBY. Mr. President, I rise this afternoon to urge my colleagues to invoke cloture on the substitute amendment before us. In debating this measure over the past week, we voted on several amendments. We hope to include dozens more in a managers' package that we are working with the Democrats on that continues to evolve. We sought to achieve a fair process on this package. The bill managers have gone to great lengths to accommodate Members' interests within the framework that has allowed us to make so much progress thus far in the appropriations process. I want to thank my colleagues. I es
+
+AI: Mr. Shelby, on this critical day for our nation's future, we must reaffirm our commitment to ensuring every American has access to quality healthcare. The health disparities that persist are not just a matter of numbers; they represent a fundamental injustice in our society. We cannot allow partisan politics to overshadow the urgent need to expand Medicaid coverage and improve healthcare outcomes across the board. Let us work together to build a more equitable system that truly serves all our citizens, regardless of their background or income.

@@ -1,0 +1,1 @@
+{"kind": "embed_lr", "encoder": {"model_id": "FacebookAI/xlm-roberta-base", "prefix": "", "max_length": 384, "fp16_ok": true, "langs": ["en", "fr"], "note": "multilingual MLM encoder: style more than topic"}}

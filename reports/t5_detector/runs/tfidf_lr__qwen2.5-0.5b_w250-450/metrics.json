@@ -1,0 +1,226 @@
+{
+  "auc": {
+    "en": 0.84649,
+    "fr": 0.98657
+  },
+  "tpr_at_fpr": {
+    "en": 0.57233,
+    "fr": 0.95455
+  },
+  "auc_by_generator": [
+    {
+      "lang": "en",
+      "generator": "qwen2.5-0.5b-instruct",
+      "auc": 0.84649,
+      "tpr_at_fpr": 0.57233,
+      "n_ai": 159
+    },
+    {
+      "lang": "fr",
+      "generator": "qwen2.5-0.5b-instruct",
+      "auc": 0.98657,
+      "tpr_at_fpr": 0.95455,
+      "n_ai": 176
+    }
+  ],
+  "auc_by_task": [
+    {
+      "lang": "en",
+      "task": "draft",
+      "auc": 0.99669,
+      "tpr_at_fpr": 0.96491,
+      "n_ai": 57
+    },
+    {
+      "lang": "en",
+      "task": "polish",
+      "auc": 0.70539,
+      "tpr_at_fpr": 0.25,
+      "n_ai": 48
+    },
+    {
+      "lang": "en",
+      "task": "rewrite",
+      "auc": 0.81336,
+      "tpr_at_fpr": 0.44444,
+      "n_ai": 54
+    },
+    {
+      "lang": "fr",
+      "task": "draft",
+      "auc": 0.99991,
+      "tpr_at_fpr": 1.0,
+      "n_ai": 63
+    },
+    {
+      "lang": "fr",
+      "task": "polish",
+      "auc": 0.96215,
+      "tpr_at_fpr": 0.88136,
+      "n_ai": 59
+    },
+    {
+      "lang": "fr",
+      "task": "rewrite",
+      "auc": 0.99769,
+      "tpr_at_fpr": 0.98148,
+      "n_ai": 54
+    }
+  ],
+  "unseen_generator": [],
+  "top_features": {
+    "en": {
+      "ai": [
+        " you",
+        "you",
+        " yo",
+        "yo",
+        "you, ",
+        "ou,",
+        "ou, ",
+        " you,",
+        "you,",
+        "your ",
+        " your",
+        "your",
+        "nsur",
+        "u,",
+        "u, ",
+        "ensu",
+        " ensu",
+        " ens",
+        "ensur",
+        "sur",
+        "nsu",
+        " \"",
+        " addr",
+        "ddre",
+        "dres"
+      ],
+      "human": [
+        " `",
+        "''",
+        "``",
+        " ``",
+        "'' ",
+        "' ",
+        " do",
+        "men ",
+        "bec",
+        " bec",
+        " wa",
+        " sa",
+        "aker,",
+        ".'",
+        " so",
+        "ker, ",
+        "ker,",
+        "ist",
+        "eca",
+        ".''",
+        " do ",
+        "do",
+        "beca",
+        " beca",
+        ".'' "
+      ]
+    },
+    "fr": {
+      "ai": [
+        "--",
+        "impor",
+        "ruc",
+        "-- ",
+        "---",
+        "--- ",
+        " ---",
+        " --- ",
+        " --",
+        "dant,",
+        "porta",
+        " -",
+        "- ",
+        "orta",
+        "mport",
+        "ortan",
+        "mpor",
+        "rvent",
+        " cep",
+        " cepe",
+        "epen",
+        "epe",
+        "epend",
+        "cepen",
+        "cepe"
+      ],
+      "human": [
+        " \u2013",
+        "\u2013 ",
+        " \u2013 ",
+        "au ",
+        " au ",
+        " ?",
+        "? ",
+        " ? ",
+        "quel",
+        "nous",
+        " nous",
+        "nous ",
+        " \u00ab ",
+        "\u00ab ",
+        " \u00ab",
+        " \u00bb",
+        " : ",
+        "t-",
+        "nou",
+        " :",
+        " nou",
+        ": ",
+        " quel",
+        "; ",
+        " ; "
+      ]
+    }
+  },
+  "thresholds": {
+    "en": 0.54396,
+    "fr": 0.45102
+  },
+  "flagged_before_pct": {
+    "assemblee": 0.87727,
+    "senat": 0.94159,
+    "us_congress": 1.30882
+  },
+  "flagged_after_pct": {
+    "assemblee": 2.10453,
+    "senat": 1.66748,
+    "us_congress": 3.18722
+  },
+  "corrected_after_pct": {
+    "assemblee": 1.16937,
+    "senat": 0.8093,
+    "us_congress": 3.88959
+  },
+  "mixture": {
+    "fits": [
+      {
+        "index": "placebo 2021-22 vs 2017-20",
+        "alpha (MLE)": 0.40338,
+        "likelihood-ratio stat vs all-human": 103.75432
+      },
+      {
+        "index": "2023 vs 2019-22",
+        "alpha (MLE)": 0.02474,
+        "likelihood-ratio stat vs all-human": 289.51007
+      },
+      {
+        "index": "2024 vs 2019-22",
+        "alpha (MLE)": 0.11948,
+        "likelihood-ratio stat vs all-human": 2193.26534
+      }
+    ],
+    "floor": 0.04659,
+    "spearman_all": 0.30279,
+    "spearman_post": 0.40205
+  }
+}

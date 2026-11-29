@@ -1,0 +1,263 @@
+
+===== 2026-11-29 12:36:04  /content/hackathon/src/t5_llm_detector/__main__.py generate --generator qwen0.5b --n-per-lang 500 --batch 4 --long
+GenConfig(generator='qwen0.5b', n_per_lang=500, tasks=('rewrite', 'polish', 'draft'), words=(250, 450), batch=4, temperature=0.7, top_p=0.9, seed=0)
+[t5 gen] Qwen/Qwen2.5-0.5B-Instruct: originals of 250-450 words, 0 pairs already in the cache, 1000 to generate -> /content/hackathon/artifacts/t5_detector/paraphrases/qwen2.5-0.5b-instruct.parquet
+[t5 gen] tasks {'polish': 341, 'draft': 336, 'rewrite': 323}, languages {'en': 500, 'fr': 500}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0% 0/290 [00:00<?, ?it/s]Loading weights: 100% 290/290 [00:00<00:00, 4223.58it/s]
+[lm] Qwen/Qwen2.5-0.5B-Instruct on cuda (torch.bfloat16, full, 0.49B params)
+[lm] GPU memory allocated 0.9 GB
+[t5 gen] 4/1000 AI versions, 25s, ~103 min left
+[t5 gen] 8/1000 AI versions, 54s, ~111 min left
+[t5 gen] 12/1000 AI versions, 83s, ~113 min left
+[t5 gen] 16/1000 AI versions, 96s, ~99 min left
+[t5 gen] 20/1000 AI versions, 123s, ~100 min left
+[t5 gen] 24/1000 AI versions, 144s, ~97 min left
+[t5 gen] 28/1000 AI versions, 173s, ~100 min left
+[t5 gen] 32/1000 AI versions, 200s, ~101 min left
+[t5 gen] 36/1000 AI versions, 222s, ~99 min left
+[t5 gen] 40/1000 AI versions, 246s, ~98 min left
+[t5 gen] 44/1000 AI versions, 264s, ~96 min left
+[t5 gen] 48/1000 AI versions, 294s, ~97 min left
+[t5 gen] 52/1000 AI versions, 324s, ~98 min left
+[t5 gen] 56/1000 AI versions, 354s, ~99 min left
+[t5 gen] 60/1000 AI versions, 376s, ~98 min left
+[t5 gen] 64/1000 AI versions, 405s, ~99 min left
+[t5 gen] 68/1000 AI versions, 424s, ~97 min left
+[t5 gen] 72/1000 AI versions, 449s, ~96 min left
+[t5 gen] 76/1000 AI versions, 479s, ~97 min left
+[t5 gen] 80/1000 AI versions, 499s, ~96 min left
+[t5 gen] 84/1000 AI versions, 530s, ~96 min left
+[t5 gen] 88/1000 AI versions, 547s, ~94 min left
+[t5 gen] 92/1000 AI versions, 570s, ~94 min left
+[t5 gen] 96/1000 AI versions, 595s, ~93 min left
+[t5 gen] 100/1000 AI versions, 626s, ~94 min left
+[t5 gen] 104/1000 AI versions, 645s, ~93 min left
+[t5 gen] 108/1000 AI versions, 676s, ~93 min left
+[t5 gen] 112/1000 AI versions, 696s, ~92 min left
+[t5 gen] 116/1000 AI versions, 709s, ~90 min left
+[t5 gen] 120/1000 AI versions, 734s, ~90 min left
+[t5 gen] 124/1000 AI versions, 760s, ~89 min left
+[t5 gen] 128/1000 AI versions, 784s, ~89 min left
+[t5 gen] 132/1000 AI versions, 814s, ~89 min left
+[t5 gen] 136/1000 AI versions, 820s, ~87 min left
+[t5 gen] 140/1000 AI versions, 843s, ~86 min left
+[t5 gen] 144/1000 AI versions, 857s, ~85 min left
+[t5 gen] 148/1000 AI versions, 877s, ~84 min left
+[t5 gen] 152/1000 AI versions, 909s, ~85 min left
+[t5 gen] 156/1000 AI versions, 926s, ~83 min left
+[t5 gen] 160/1000 AI versions, 946s, ~83 min left
+[t5 gen] 164/1000 AI versions, 978s, ~83 min left
+[t5 gen] 168/1000 AI versions, 1006s, ~83 min left
+[t5 gen] 172/1000 AI versions, 1034s, ~83 min left
+[t5 gen] 176/1000 AI versions, 1062s, ~83 min left
+[t5 gen] 180/1000 AI versions, 1094s, ~83 min left
+[t5 gen] 184/1000 AI versions, 1111s, ~82 min left
+[t5 gen] 188/1000 AI versions, 1136s, ~82 min left
+[t5 gen] 192/1000 AI versions, 1169s, ~82 min left
+[t5 gen] 196/1000 AI versions, 1187s, ~81 min left
+[t5 gen] 200/1000 AI versions, 1209s, ~81 min left
+[t5 gen] 204/1000 AI versions, 1231s, ~80 min left
+[t5 gen] 208/1000 AI versions, 1250s, ~79 min left
+[t5 gen] 212/1000 AI versions, 1273s, ~79 min left
+[t5 gen] 216/1000 AI versions, 1303s, ~79 min left
+[t5 gen] 220/1000 AI versions, 1328s, ~78 min left
+[t5 gen] 224/1000 AI versions, 1347s, ~78 min left
+[t5 gen] 228/1000 AI versions, 1366s, ~77 min left
+[t5 gen] 232/1000 AI versions, 1388s, ~77 min left
+[t5 gen] 236/1000 AI versions, 1408s, ~76 min left
+[t5 gen] 240/1000 AI versions, 1426s, ~75 min left
+[t5 gen] 244/1000 AI versions, 1448s, ~75 min left
+[t5 gen] 248/1000 AI versions, 1480s, ~75 min left
+[t5 gen] 252/1000 AI versions, 1495s, ~74 min left
+[t5 gen] 256/1000 AI versions, 1514s, ~73 min left
+[t5 gen] 260/1000 AI versions, 1534s, ~73 min left
+[t5 gen] 264/1000 AI versions, 1563s, ~73 min left
+[t5 gen] 268/1000 AI versions, 1596s, ~73 min left
+[t5 gen] 272/1000 AI versions, 1628s, ~73 min left
+[t5 gen] 276/1000 AI versions, 1662s, ~73 min left
+[t5 gen] 280/1000 AI versions, 1678s, ~72 min left
+[t5 gen] 284/1000 AI versions, 1704s, ~72 min left
+[t5 gen] 288/1000 AI versions, 1737s, ~72 min left
+[t5 gen] 292/1000 AI versions, 1764s, ~71 min left
+[t5 gen] 296/1000 AI versions, 1790s, ~71 min left
+[t5 gen] 300/1000 AI versions, 1817s, ~71 min left
+[t5 gen] 304/1000 AI versions, 1837s, ~70 min left
+[t5 gen] 308/1000 AI versions, 1855s, ~69 min left
+[t5 gen] 312/1000 AI versions, 1888s, ~69 min left
+[t5 gen] 316/1000 AI versions, 1904s, ~69 min left
+[t5 gen] 320/1000 AI versions, 1929s, ~68 min left
+[t5 gen] 324/1000 AI versions, 1944s, ~68 min left
+[t5 gen] 328/1000 AI versions, 1977s, ~68 min left
+[t5 gen] 332/1000 AI versions, 2011s, ~67 min left
+[t5 gen] 336/1000 AI versions, 2026s, ~67 min left
+[t5 gen] 340/1000 AI versions, 2054s, ~66 min left
+[t5 gen] 344/1000 AI versions, 2088s, ~66 min left
+[t5 gen] 348/1000 AI versions, 2111s, ~66 min left
+[t5 gen] 352/1000 AI versions, 2146s, ~66 min left
+Traceback (most recent call last):
+  File [35m"/content/hackathon/src/t5_llm_detector/__main__.py"[0m, line [35m128[0m, in [35mmain[0m
+    [31mgenerate[0m[1;31m(cfg, offline=args.offline)[0m
+    [31m~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/content/hackathon/src/t5_llm_detector/generate.py"[0m, line [35m52[0m, in [35mgenerate[0m
+    texts = chat_generate(tok, model, device, msgs, max_new, cfg.temperature, cfg.top_p)
+  File [35m"/content/hackathon/src/t5_llm_detector/lm.py"[0m, line [35m83[0m, in [35mchat_generate[0m
+    out = model.generate(**enc, max_new_tokens=max_new_tokens, do_sample=True, temperature=temperature,
+                         top_p=top_p, repetition_penalty=1.05, pad_token_id=tok.pad_token_id)
+  File [35m"/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py"[0m, line [35m124[0m, in [35mdecorate_context[0m
+    return func(*args, **kwargs)
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/generation/utils.py"[0m, line [35m3000[0m, in [35mgenerate[0m
+    result = decoding_method(
+        self,
+    ...<5 lines>...
+        **model_kwargs,
+    )
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/generation/utils.py"[0m, line [35m3228[0m, in [35m_sample[0m
+    outputs = model_forward(**model_inputs, return_dict=True)
+  File [35m"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py"[0m, line [35m1783[0m, in [35m_wrapped_call_impl[0m
+    return [31mself._call_impl[0m[1;31m(*args, **kwargs)[0m
+           [31m~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^[0m
+  File [35m"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py"[0m, line [35m1794[0m, in [35m_call_impl[0m
+    return forward_call(*args, **kwargs)
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py"[0m, line [35m943[0m, in [35mwrapper[0m
+    output = func(self, *args, **kwargs)
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2/modeling_qwen2.py"[0m, line [35m444[0m, in [35mforward[0m
+    outputs: BaseModelOutputWithPast = [31mself.model[0m[1;31m([0m
+                                       [31m~~~~~~~~~~[0m[1;31m^[0m
+        [1;31minput_ids=input_ids,[0m
+        [1;31m^^^^^^^^^^^^^^^^^^^^[0m
+    ...<5 lines>...
+        [1;31m**kwargs,[0m
+        [1;31m^^^^^^^^^[0m
+    [1;31m)[0m
+    [1;31m^[0m
+  File [35m"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py"[0m, line [35m1783[0m, in [35m_wrapped_call_impl[0m
+    return [31mself._call_impl[0m[1;31m(*args, **kwargs)[0m
+           [31m~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^[0m
+  File [35m"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py"[0m, line [35m1794[0m, in [35m_call_impl[0m
+    return forward_call(*args, **kwargs)
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py"[0m, line [35m1081[0m, in [35mwrapper[0m
+    output = func(self, *args, **kwargs)
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/utils/output_capturing.py"[0m, line [35m287[0m, in [35mwrapper[0m
+    outputs = func(self, *args, **kwargs)
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2/modeling_qwen2.py"[0m, line [35m380[0m, in [35mforward[0m
+    hidden_states = decoder_layer(
+        hidden_states,
+    ...<5 lines>...
+        **kwargs,
+    )
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py"[0m, line [35m111[0m, in [35m__call__[0m
+    return [31msuper().__call__[0m[1;31m(*args, **kwargs)[0m
+           [31m~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^[0m
+  File [35m"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py"[0m, line [35m1783[0m, in [35m_wrapped_call_impl[0m
+    return [31mself._call_impl[0m[1;31m(*args, **kwargs)[0m
+           [31m~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^[0m
+  File [35m"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py"[0m, line [35m1794[0m, in [35m_call_impl[0m
+    return forward_call(*args, **kwargs)
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2/modeling_qwen2.py"[0m, line [35m287[0m, in [35mforward[0m
+    hidden_states = self.post_attention_layernorm(hidden_states)
+  File [35m"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py"[0m, line [35m1783[0m, in [35m_wrapped_call_impl[0m
+    return [31mself._call_impl[0m[1;31m(*args, **kwargs)[0m
+           [31m~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^[0m
+  File [35m"/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py"[0m, line [35m1794[0m, in [35m_call_impl[0m
+    return forward_call(*args, **kwargs)
+  File [35m"/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2/modeling_qwen2.py"[0m, line [35m242[0m, in [35mforward[0m
+    variance = hidden_states.pow(2).mean(-1, keepdim=True)
+[1;35mKeyboardInterrupt[0m
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File [35m"<frozen runpy>"[0m, line [35m203[0m, in [35m_run_module_as_main[0m
+  File [35m"<frozen runpy>"[0m, line [35m88[0m, in [35m_run_code[0m
+  File [35m"/content/hackathon/src/t5_llm_detector/__main__.py"[0m, line [35m184[0m, in [35m<module>[0m
+    [31mmain[0m[1;31m()[0m
+    [31m~~~~[0m[1;31m^^[0m
+  File [35m"/content/hackathon/src/t5_llm_detector/__main__.py"[0m, line [35m127[0m, in [35mmain[0m
+    with [31mtee_log[0m[1;31m(K.LOGS_DIR / log, header=str(cfg))[0m:
+         [31m~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/usr/lib/python3.13/contextlib.py"[0m, line [35m145[0m, in [35m__exit__[0m
+    def __exit__(self, typ, value, traceback):
+    
+[1;35mKeyboardInterrupt[0m
+Traceback (most recent call last):
+  File "/content/hackathon/src/common/runlog.py", line 50, in tee_log
+    yield path
+GeneratorExit
+===== end 13:12:55
+
+===== 2026-11-29 12:34:26  /content/hackathon/src/t5_llm_detector/__main__.py generate --generator qwen0.5b --n-per-lang 500 --batch 4 --long
+GenConfig(generator='qwen0.5b', n_per_lang=500, tasks=('rewrite', 'polish', 'draft'), words=(250, 450), batch=4, temperature=0.7, top_p=0.9, seed=0)
+[t5 gen] Qwen/Qwen2.5-0.5B-Instruct: originals of 250-450 words, 0 pairs already in the cache, 1000 to generate -> /content/hackathon/artifacts/t5_detector/paraphrases/qwen2.5-0.5b-instruct.parquet
+[t5 gen] tasks {'polish': 341, 'draft': 336, 'rewrite': 323}, languages {'en': 500, 'fr': 500}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0% 0/290 [00:00<?, ?it/s]Loading weights: 100% 290/290 [00:00<00:00, 6351.82it/s]
+[lm] Qwen/Qwen2.5-0.5B-Instruct on cuda (torch.bfloat16, full, 0.49B params)
+[lm] GPU memory allocated 0.9 GB
+[t5 gen] 4/1000 AI versions, 21s, ~87 min left
+[t5 gen] 8/1000 AI versions, 54s, ~111 min left
+[t5 gen] 12/1000 AI versions, 82s, ~113 min left
+[t5 gen] 16/1000 AI versions, 95s, ~98 min left
+[t5 gen] 20/1000 AI versions, 121s, ~99 min left
+[t5 gen] 24/1000 AI versions, 142s, ~96 min left
+[t5 gen] 28/1000 AI versions, 172s, ~99 min left
+[t5 gen] 32/1000 AI versions, 199s, ~100 min left
+[t5 gen] 36/1000 AI versions, 221s, ~99 min left
+[t5 gen] 40/1000 AI versions, 244s, ~98 min left
+[t5 gen] 44/1000 AI versions, 262s, ~95 min left
+[t5 gen] 48/1000 AI versions, 292s, ~96 min left
+[t5 gen] 52/1000 AI versions, 321s, ~98 min left
+[t5 gen] 56/1000 AI versions, 351s, ~98 min left
+[t5 gen] 60/1000 AI versions, 373s, ~97 min left
+[t5 gen] 64/1000 AI versions, 400s, ~98 min left
+[t5 gen] 68/1000 AI versions, 420s, ~96 min left
+[t5 gen] 72/1000 AI versions, 444s, ~95 min left
+[t5 gen] 76/1000 AI versions, 474s, ~96 min left
+[t5 gen] 80/1000 AI versions, 493s, ~94 min left
+[t5 gen] 84/1000 AI versions, 524s, ~95 min left
+[t5 gen] 88/1000 AI versions, 541s, ~93 min left
+[t5 gen] 92/1000 AI versions, 562s, ~93 min left
+[t5 gen] 96/1000 AI versions, 588s, ~92 min left
+[t5 gen] 100/1000 AI versions, 618s, ~93 min left
+[t5 gen] 104/1000 AI versions, 637s, ~91 min left
+[t5 gen] 108/1000 AI versions, 668s, ~92 min left
+[t5 gen] 112/1000 AI versions, 687s, ~91 min left
+[t5 gen] 116/1000 AI versions, 700s, ~89 min left
+[t5 gen] 120/1000 AI versions, 725s, ~89 min left
+[t5 gen] 124/1000 AI versions, 751s, ~88 min left
+[t5 gen] 128/1000 AI versions, 774s, ~88 min left
+[t5 gen] 132/1000 AI versions, 805s, ~88 min left
+[t5 gen] 136/1000 AI versions, 810s, ~86 min left
+[t5 gen] 140/1000 AI versions, 833s, ~85 min left
+[t5 gen] 144/1000 AI versions, 847s, ~84 min left
+[t5 gen] 148/1000 AI versions, 866s, ~83 min left
+[t5 gen] 152/1000 AI versions, 898s, ~84 min left
+[t5 gen] 156/1000 AI versions, 914s, ~82 min left
+[t5 gen] 160/1000 AI versions, 933s, ~82 min left
+[t5 gen] 164/1000 AI versions, 966s, ~82 min left
+[t5 gen] 168/1000 AI versions, 993s, ~82 min left
+[t5 gen] 172/1000 AI versions, 1020s, ~82 min left
+[t5 gen] 176/1000 AI versions, 1048s, ~82 min left
+[t5 gen] 180/1000 AI versions, 1079s, ~82 min left
+[t5 gen] 184/1000 AI versions, 1095s, ~81 min left
+[t5 gen] 188/1000 AI versions, 1120s, ~81 min left
+[t5 gen] 192/1000 AI versions, 1151s, ~81 min left
+[t5 gen] 196/1000 AI versions, 1169s, ~80 min left
+[t5 gen] 200/1000 AI versions, 1191s, ~79 min left
+[t5 gen] 204/1000 AI versions, 1214s, ~79 min left
+[t5 gen] 208/1000 AI versions, 1232s, ~78 min left
+[t5 gen] 212/1000 AI versions, 1256s, ~78 min left
+[t5 gen] 216/1000 AI versions, 1286s, ~78 min left
+[t5 gen] 220/1000 AI versions, 1309s, ~77 min left
+[t5 gen] 224/1000 AI versions, 1329s, ~77 min left
+[t5 gen] 228/1000 AI versions, 1348s, ~76 min left
+[t5 gen] 232/1000 AI versions, 1368s, ~75 min left
+[t5 gen] 236/1000 AI versions, 1389s, ~75 min left
+[t5 gen] 240/1000 AI versions, 1407s, ~74 min left
+[t5 gen] 244/1000 AI versions, 1429s, ~74 min left
+[t5 gen] 248/1000 AI versions, 1461s, ~74 min left
+[t5 gen] 252/1000 AI versions, 1476s, ~73 min left
+[t5 gen] 256/1000 AI versions, 1496s, ~72 min left
+[t5 gen] 260/1000 AI versions, 1515s, ~72 min left
+[t5 gen] 264/1000 AI versions, 1545s, ~72 min left
+===== end 13:01:00

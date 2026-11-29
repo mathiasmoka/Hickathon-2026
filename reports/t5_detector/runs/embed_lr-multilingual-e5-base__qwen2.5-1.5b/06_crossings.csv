@@ -1,0 +1,105 @@
+,source,dimension,category,period,n,flagged_pct
+0,assemblee,theme,climat_energie,after,346,2.02
+1,assemblee,theme,climat_energie,before,447,0.89
+2,assemblee,theme,economie_emploi,after,566,1.77
+3,assemblee,theme,economie_emploi,before,999,1.5
+4,assemblee,theme,europe_souverainete,after,111,3.6
+5,assemblee,theme,europe_souverainete,before,241,1.66
+6,assemblee,theme,finances_publiques,after,279,2.15
+7,assemblee,theme,finances_publiques,before,705,0.85
+8,assemblee,theme,immigration_asile,after,102,4.9
+9,assemblee,theme,immigration_asile,before,192,2.08
+10,assemblee,theme,institutions_democratie,after,261,1.53
+11,assemblee,theme,institutions_democratie,before,668,0.9
+12,assemblee,theme,international_defense,after,216,1.85
+13,assemblee,theme,international_defense,before,222,0.45
+14,assemblee,theme,none,after,2402,1.54
+15,assemblee,theme,none,before,4460,1.1
+16,assemblee,theme,numerique_ia_info,after,122,1.64
+17,assemblee,theme,numerique_ia_info,before,207,0.48
+18,assemblee,theme,retraites_social,after,338,2.37
+19,assemblee,theme,retraites_social,before,572,0.35
+20,assemblee,theme,sante_crise_sanitaire,after,345,1.74
+21,assemblee,theme,sante_crise_sanitaire,before,839,2.15
+22,senat,theme,climat_energie,after,366,2.46
+23,senat,theme,climat_energie,before,277,1.81
+24,senat,theme,economie_emploi,after,712,2.53
+25,senat,theme,economie_emploi,before,652,0.77
+26,senat,theme,europe_souverainete,after,100,3.0
+27,senat,theme,europe_souverainete,before,120,1.67
+28,senat,theme,finances_publiques,after,728,0.55
+29,senat,theme,finances_publiques,before,520,0.19
+30,senat,theme,immigration_asile,after,160,0.62
+31,senat,theme,immigration_asile,before,103,0.97
+32,senat,theme,institutions_democratie,after,574,0.17
+33,senat,theme,institutions_democratie,before,606,0.5
+34,senat,theme,international_defense,after,139,3.6
+35,senat,theme,international_defense,before,74,0.0
+36,senat,theme,none,after,3466,1.99
+37,senat,theme,none,before,3090,1.29
+38,senat,theme,numerique_ia_info,after,124,1.61
+39,senat,theme,numerique_ia_info,before,126,0.79
+40,senat,theme,retraites_social,after,652,1.38
+41,senat,theme,retraites_social,before,257,0.0
+42,senat,theme,sante_crise_sanitaire,after,571,1.4
+43,senat,theme,sante_crise_sanitaire,before,508,1.18
+44,us_congress,theme,climat_energie,after,165,1.21
+45,us_congress,theme,climat_energie,before,175,1.71
+46,us_congress,theme,economie_emploi,after,246,1.63
+47,us_congress,theme,economie_emploi,before,514,0.78
+48,us_congress,theme,finances_publiques,after,130,0.77
+49,us_congress,theme,finances_publiques,before,364,0.27
+50,us_congress,theme,immigration_asile,after,122,0.82
+51,us_congress,theme,immigration_asile,before,102,0.98
+52,us_congress,theme,institutions_democratie,after,227,1.32
+53,us_congress,theme,institutions_democratie,before,417,0.48
+54,us_congress,theme,international_defense,after,682,1.76
+55,us_congress,theme,international_defense,before,1058,1.61
+56,us_congress,theme,none,after,2453,1.92
+57,us_congress,theme,none,before,4276,1.17
+58,us_congress,theme,numerique_ia_info,after,68,2.94
+59,us_congress,theme,numerique_ia_info,before,98,0.0
+60,us_congress,theme,retraites_social,after,211,3.79
+61,us_congress,theme,retraites_social,before,277,1.44
+62,us_congress,theme,sante_crise_sanitaire,after,278,4.68
+63,us_congress,theme,sante_crise_sanitaire,before,666,2.25
+64,assemblee,genre,other,after,5061,1.84
+65,assemblee,genre,other,before,9488,1.16
+66,assemblee,genre,tribute / recognition,before,64,0.0
+67,senat,genre,other,after,7529,1.71
+68,senat,genre,other,before,6302,1.02
+69,senat,genre,tribute / recognition,after,63,0.0
+70,us_congress,genre,other,after,2456,0.94
+71,us_congress,genre,other,before,4325,0.9
+72,us_congress,genre,tribute / recognition,after,2131,3.28
+73,us_congress,genre,tribute / recognition,before,3625,1.6
+74,assemblee,length,150-200,after,1569,1.21
+75,assemblee,length,150-200,before,2883,0.97
+76,assemblee,length,200-250,after,910,0.99
+77,assemblee,length,200-250,before,1891,0.9
+78,assemblee,length,250-300,after,622,1.29
+79,assemblee,length,250-300,before,1301,0.85
+80,assemblee,length,300+,after,388,1.03
+81,assemblee,length,300+,before,825,0.73
+82,assemblee,length,< 150,after,1599,3.31
+83,assemblee,length,< 150,before,2652,1.81
+84,senat,length,150-200,after,2277,1.76
+85,senat,length,150-200,before,1717,0.76
+86,senat,length,200-250,after,1525,1.97
+87,senat,length,200-250,before,1295,1.0
+88,senat,length,250-300,after,1240,0.4
+89,senat,length,250-300,before,1038,0.77
+90,senat,length,300+,after,783,1.02
+91,senat,length,300+,before,733,0.55
+92,senat,length,< 150,after,1767,2.6
+93,senat,length,< 150,before,1550,1.68
+94,us_congress,length,150-200,after,1406,1.78
+95,us_congress,length,150-200,before,2521,1.31
+96,us_congress,length,200-250,after,1003,2.19
+97,us_congress,length,200-250,before,1808,0.88
+98,us_congress,length,250-300,after,849,2.36
+99,us_congress,length,250-300,before,1388,0.79
+100,us_congress,length,300+,after,660,1.52
+101,us_congress,length,300+,before,1200,1.42
+102,us_congress,length,< 150,after,669,2.39
+103,us_congress,length,< 150,before,1033,1.94

@@ -1,0 +1,1 @@
+{"main_threshold": 300, "thresholds": [100, 200, 300, 400, 500, 700], "max_words": 1500, "recalibrated": false, "run_thresholds": [100, 200, 300], "run_words": [120, 350]}

@@ -1,0 +1,28 @@
+
+===== 2026-11-29 13:13:33  /content/hackathon/src/t5_llm_detector/__main__.py train --detector tfidf_lr --long
+{"detector": "tfidf_lr", "encoder": "xlmr", "generators": ["all"], "tasks": ["all"], "per_lang": true, "max_words": 450, "strip_stage": true, "cv_folds": 5, "C_reg": 2.0, "epochs": 3, "lr": 2e-05, "batch_size": 16, "grad_accum": 1, "fpr": 0.01, "apply_words": [120, 350], "speech_words": [250, 450], "apply_max_per_cell": null, "seed": 0, "tag": "", "extra": {}}
+[t5 run] tfidf_lr__all_w250-450 -> /content/hackathon/reports/t5_detector/runs/tfidf_lr__all_w250-450
+[t5 run] speeches of 250-450 words only: 335 of 335 pairs (more with `generate --long`); real speeches scored in the same range
+[t5 run] 670 texts (335 AI, 335 human); generators ['qwen2.5-0.5b-instruct'], tasks {'draft': 120, 'rewrite': 108, 'polish': 107}
+[t5 cv] en: fold 1/5 (1s)
+[t5 cv] en: fold 2/5 (2s)
+[t5 cv] en: fold 3/5 (5s)
+[t5 cv] en: fold 4/5 (6s)
+[t5 cv] en: fold 5/5 (7s)
+[t5 cv] en: final detector fitted on 318 texts (159 AI)
+[t5 cv] fr: fold 1/5 (1s)
+[t5 cv] fr: fold 2/5 (2s)
+[t5 cv] fr: fold 3/5 (3s)
+[t5 cv] fr: fold 4/5 (5s)
+[t5 cv] fr: fold 5/5 (6s)
+[t5 cv] fr: final detector fitted on 352 texts (176 AI)
+[t5 run] out-of-fold AUC {'en': 0.846485502946877, 'fr': 0.9865702479338844}, TPR at 1% FPR {'en': 0.5723270440251572, 'fr': 0.9545454545454546}
+[save] /content/hackathon/reports/t5_detector/runs/tfidf_lr__all_w250-450/models
+[t5 apply] en: 7,882 real speeches scored in 25s
+[t5 apply] fr: 11,562 real speeches scored in 38s
+[t5 run] % flagged before {'assemblee': 0.88, 'senat': 0.94, 'us_congress': 1.31} -> after {'assemblee': 2.1, 'senat': 1.67, 'us_congress': 3.19}
+[t5 mixture] alpha 2024 = 0.119; false-positive floor (pre-release mean) 0.047
+[t5 run] runs log (1 runs) -> /content/hackathon/reports/t5_detector/runs_log.csv
+[report] /content/hackathon/reports/t5_detector/runs/tfidf_lr__all_w250-450/index.html
+[t5 run] done: /content/hackathon/reports/t5_detector/runs/tfidf_lr__all_w250-450/index.html
+===== end 13:15:29

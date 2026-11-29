@@ -1,0 +1,69 @@
+
+===== 2026-11-29 12:22:43  /content/hackathon/src/t5_llm_detector/__main__.py train --detector tfidf_lr
+{"detector": "tfidf_lr", "encoder": "xlmr", "generators": ["all"], "tasks": ["all"], "per_lang": true, "max_words": 300, "strip_stage": true, "cv_folds": 5, "C_reg": 2.0, "epochs": 3, "lr": 2e-05, "batch_size": 16, "grad_accum": 1, "fpr": 0.01, "apply_words": [120, 350], "speech_words": null, "apply_max_per_cell": null, "seed": 0, "tag": "", "extra": {}}
+[t5 run] tfidf_lr__all -> /content/hackathon/reports/t5_detector/runs/tfidf_lr__all
+[t5 run] 1,360 texts (680 AI, 680 human); generators ['qwen2.5-3b-instruct'], tasks {'draft': 230, 'polish': 230, 'rewrite': 220}
+[t5 cv] en: fold 1/5 (1s)
+[t5 cv] en: fold 2/5 (3s)
+[t5 cv] en: fold 3/5 (4s)
+[t5 cv] en: fold 4/5 (5s)
+[t5 cv] en: fold 5/5 (6s)
+[t5 cv] en: final detector fitted on 620 texts (310 AI)
+[t5 cv] fr: fold 1/5 (2s)
+[t5 cv] fr: fold 2/5 (4s)
+[t5 cv] fr: fold 3/5 (6s)
+[t5 cv] fr: fold 4/5 (7s)
+[t5 cv] fr: fold 5/5 (9s)
+[t5 cv] fr: final detector fitted on 740 texts (370 AI)
+[t5 run] out-of-fold AUC {'en': 0.8945161290322581, 'fr': 0.9329437545653761}, TPR at 1% FPR {'en': 0.5032258064516129, 'fr': 0.6486486486486487}
+[save] /content/hackathon/reports/t5_detector/runs/tfidf_lr__all/models
+[t5 apply] en: 20,546 real speeches scored in 50s
+Traceback (most recent call last):
+  File "/content/hackathon/src/common/runlog.py", line 50, in tee_log
+    yield path
+  File "/content/hackathon/src/t5_llm_detector/report.py", line 89, in train_run
+    scored = E.score_real(cfg, models, pp)
+  File "/content/hackathon/src/t5_llm_detector/evaluate.py", line 138, in score_real
+    score = models[key].predict_proba(D.normalize(sub[C.TEXT], cfg.max_words, cfg.strip_stage))
+  File "/content/hackathon/src/t5_llm_detector/detectors.py", line 50, in predict_proba
+    return np.concatenate([self.pipe.predict_proba(texts[i:i + chunk])[:, 1]
+                           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/pipeline.py", line 903, in predict_proba
+    Xt = transform.transform(Xt)
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/feature_extraction/text.py", line 2128, in transform
+    X = super().transform(raw_documents)
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/feature_extraction/text.py", line 1421, in transform
+    _, X = self._count_vocab(raw_documents, fixed_vocab=True)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sklearn/feature_extraction/text.py", line 1269, in _count_vocab
+    feature_counter[feature_idx] += 1
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyboardInterrupt
+===== end 12:24:11
+
+===== 2026-11-29 12:26:36  /content/hackathon/src/t5_llm_detector/__main__.py train --detector tfidf_lr
+{"detector": "tfidf_lr", "encoder": "xlmr", "generators": ["all"], "tasks": ["all"], "per_lang": true, "max_words": 300, "strip_stage": true, "cv_folds": 5, "C_reg": 2.0, "epochs": 3, "lr": 2e-05, "batch_size": 16, "grad_accum": 1, "fpr": 0.01, "apply_words": [120, 350], "speech_words": null, "apply_max_per_cell": null, "seed": 0, "tag": "", "extra": {}}
+[t5 run] tfidf_lr__all -> /content/hackathon/reports/t5_detector/runs/tfidf_lr__all
+[t5 run] 1,360 texts (680 AI, 680 human); generators ['qwen2.5-3b-instruct'], tasks {'draft': 230, 'polish': 230, 'rewrite': 220}
+[t5 cv] en: fold 1/5 (3s)
+[t5 cv] en: fold 2/5 (4s)
+[t5 cv] en: fold 3/5 (6s)
+[t5 cv] en: fold 4/5 (7s)
+[t5 cv] en: fold 5/5 (8s)
+[t5 cv] en: final detector fitted on 620 texts (310 AI)
+[t5 cv] fr: fold 1/5 (1s)
+[t5 cv] fr: fold 2/5 (3s)
+[t5 cv] fr: fold 3/5 (4s)
+[t5 cv] fr: fold 4/5 (6s)
+[t5 cv] fr: fold 5/5 (8s)
+[t5 cv] fr: final detector fitted on 740 texts (370 AI)
+[t5 run] out-of-fold AUC {'en': 0.8945161290322581, 'fr': 0.9329437545653761}, TPR at 1% FPR {'en': 0.5032258064516129, 'fr': 0.6486486486486487}
+[save] /content/hackathon/reports/t5_detector/runs/tfidf_lr__all/models
+[t5 apply] en: 20,546 real speeches scored in 48s
+[t5 apply] fr: 46,691 real speeches scored in 112s
+[t5 run] % flagged before {'assemblee': 0.95, 'senat': 1.19, 'us_congress': 1.1} -> after {'assemblee': 1.42, 'senat': 2.14, 'us_congress': 2.83}
+[t5 mixture] alpha 2024 = 0.119; false-positive floor (pre-release mean) 0.047
+[t5 run] runs log (1 runs) -> /content/hackathon/reports/t5_detector/runs_log.csv
+[report] /content/hackathon/reports/t5_detector/runs/tfidf_lr__all/index.html
+[t5 run] done: /content/hackathon/reports/t5_detector/runs/tfidf_lr__all/index.html
+===== end 12:30:37

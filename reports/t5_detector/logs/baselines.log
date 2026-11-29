@@ -1,0 +1,57 @@
+
+===== 2026-11-29 10:25:31  /Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/src/t5_llm_detector/__main__.py baselines
+Traceback (most recent call last):
+  File "/Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/src/common/runlog.py", line 50, in tee_log
+    yield path
+  File "/Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/src/t5_llm_detector/__main__.py", line 142, in main
+    run_baselines()
+  File "/Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/src/t5_llm_detector/baselines.py", line 74, in run
+    df = D.recent()
+         ^^^^^^^^^^
+  File "/Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/src/t5_llm_detector/data.py", line 49, in recent
+    df = load_recent()
+         ^^^^^^^^^^^^^
+  File "/Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/src/eda/t5_generative_ai/analysis.py", line 199, in load_recent
+    return pd.read_parquet(cache)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pandas/io/parquet.py", line 654, in read_parquet
+    impl = get_engine(engine)
+           ^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pandas/io/parquet.py", line 66, in get_engine
+    raise ImportError(
+ImportError: Unable to find a usable engine; tried using: 'pyarrow', 'fastparquet'.
+A suitable version of pyarrow or fastparquet is required for parquet support.
+Trying to import the above resulted in these errors:
+ - Missing optional dependency 'pyarrow'. pyarrow is required for parquet support. Use pip or conda to install pyarrow.
+ - Missing optional dependency 'fastparquet'. fastparquet is required for parquet support. Use pip or conda to install fastparquet.
+===== end 10:25:33
+
+===== 2026-11-29 10:27:13  /Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/src/t5_llm_detector/__main__.py baselines
+[t5 baselines] 90,096 speeches of 100-1500 words since 2015
+[t5 baselines] themes, genre and length done
+[t5 baselines] lexicon thresholds (markers / 1k words): {'assemblee': 8.928571428571429, 'senat': 8.474576271186441, 'us_congress': 9.007393043267484}
+[t5 mixture] alpha 2024 = 0.119; false-positive floor (pre-release mean) 0.042
+[t5 baselines] mixture: 8,025 US test speeches, agreement {'n_us_test': 8025, 'spearman_all': np.float64(0.20505227632617645), 'spearman_post': np.float64(0.3554686126209629), 'both_flagged': 57, 'only_mixture': 216, 'only_lexicon': 78, 'neither': 7674, 'floor': 0.04201477163462232}
+[t5 baselines] tfidf_v0: 80,494 speeches scored, thresholds {'assemblee': 0.5010800147740603, 'senat': 0.50376704238185, 'us_congress': 0.609630111123493}
+[t5 baselines] -> /Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/reports/t5_detector/baselines
+===== end 10:30:08
+
+===== 2026-11-29 11:31:53  /Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/src/t5_llm_detector/__main__.py baselines
+[t5 baselines] 90,096 speeches of 100-1500 words since 2015
+[t5 baselines] themes, genre and length done
+[t5 baselines] lexicon thresholds (markers / 1k words): {'assemblee': 8.928571428571429, 'senat': 8.474576271186441, 'us_congress': 9.007393043267484}
+[t5 mixture] alpha 2024 = 0.119; false-positive floor (pre-release mean) 0.042
+[t5 baselines] mixture: 8,025 US test speeches, agreement {'n_us_test': 8025, 'spearman_all': np.float64(0.20505227632617645), 'spearman_post': np.float64(0.3554686126209629), 'both_flagged': 57, 'only_mixture': 216, 'only_lexicon': 78, 'neither': 7674, 'floor': 0.04201477163462232}
+[t5 baselines] tfidf_v0: 80,494 speeches scored, thresholds {'assemblee': 0.5010800147740603, 'senat': 0.50376704238185, 'us_congress': 0.609630111123493}
+[t5 baselines] -> /Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/reports/t5_detector/baselines
+===== end 11:34:51
+
+===== 2026-11-29 12:20:34  /Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/src/t5_llm_detector/__main__.py baselines
+[t5 baselines] 90,096 speeches of 100-1500 words since 2015
+[t5 baselines] themes, genre and length done
+[t5 baselines] lexicon thresholds (markers / 1k words): {'assemblee': 8.928571428571429, 'senat': 8.474576271186441, 'us_congress': 9.007393043267484}
+[t5 mixture] alpha 2024 = 0.119; false-positive floor (pre-release mean) 0.042
+[t5 baselines] mixture: 8,025 US test speeches, agreement {'n_us_test': 8025, 'spearman_all': np.float64(0.20505227632617645), 'spearman_post': np.float64(0.3554686126209629), 'both_flagged': 57, 'only_mixture': 216, 'only_lexicon': 78, 'neither': 7674, 'floor': 0.04201477163462232}
+[t5 baselines] tfidf_v0: 80,494 speeches scored, thresholds {'assemblee': 0.5010800147740603, 'senat': 0.50376704238185, 'us_congress': 0.609630111123493}
+[t5 baselines] -> /Users/tomcuel/Documents/Ensta-Paris/3A/Hi!Paris_Hi!ckathon/reports/t5_detector/baselines
+===== end 12:23:11

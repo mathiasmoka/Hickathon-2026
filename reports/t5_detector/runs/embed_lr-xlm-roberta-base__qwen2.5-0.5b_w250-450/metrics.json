@@ -1,0 +1,112 @@
+{
+  "auc": {
+    "en": 0.89474,
+    "fr": 0.98308
+  },
+  "tpr_at_fpr": {
+    "en": 0.63522,
+    "fr": 0.89205
+  },
+  "auc_by_generator": [
+    {
+      "lang": "en",
+      "generator": "qwen2.5-0.5b-instruct",
+      "auc": 0.89474,
+      "tpr_at_fpr": 0.63522,
+      "n_ai": 159
+    },
+    {
+      "lang": "fr",
+      "generator": "qwen2.5-0.5b-instruct",
+      "auc": 0.98308,
+      "tpr_at_fpr": 0.89205,
+      "n_ai": 176
+    }
+  ],
+  "auc_by_task": [
+    {
+      "lang": "en",
+      "task": "draft",
+      "auc": 0.99779,
+      "tpr_at_fpr": 0.96491,
+      "n_ai": 57
+    },
+    {
+      "lang": "en",
+      "task": "polish",
+      "auc": 0.79147,
+      "tpr_at_fpr": 0.35417,
+      "n_ai": 48
+    },
+    {
+      "lang": "en",
+      "task": "rewrite",
+      "auc": 0.87777,
+      "tpr_at_fpr": 0.53704,
+      "n_ai": 54
+    },
+    {
+      "lang": "fr",
+      "task": "draft",
+      "auc": 0.99459,
+      "tpr_at_fpr": 0.93651,
+      "n_ai": 63
+    },
+    {
+      "lang": "fr",
+      "task": "polish",
+      "auc": 0.95869,
+      "tpr_at_fpr": 0.81356,
+      "n_ai": 59
+    },
+    {
+      "lang": "fr",
+      "task": "rewrite",
+      "auc": 0.99632,
+      "tpr_at_fpr": 0.92593,
+      "n_ai": 54
+    }
+  ],
+  "unseen_generator": [],
+  "thresholds": {
+    "en": 0.99408,
+    "fr": 0.84961
+  },
+  "flagged_before_pct": {
+    "assemblee": 1.33611,
+    "senat": 0.74522,
+    "us_congress": 1.49621
+  },
+  "flagged_after_pct": {
+    "assemblee": 2.04368,
+    "senat": 1.3011,
+    "us_congress": 1.38549
+  },
+  "corrected_after_pct": {
+    "assemblee": 1.31735,
+    "senat": 0.45119,
+    "us_congress": 0.92776
+  },
+  "mixture": {
+    "fits": [
+      {
+        "index": "placebo 2021-22 vs 2017-20",
+        "alpha (MLE)": 0.40338,
+        "likelihood-ratio stat vs all-human": 103.75432
+      },
+      {
+        "index": "2023 vs 2019-22",
+        "alpha (MLE)": 0.02474,
+        "likelihood-ratio stat vs all-human": 289.51007
+      },
+      {
+        "index": "2024 vs 2019-22",
+        "alpha (MLE)": 0.11948,
+        "likelihood-ratio stat vs all-human": 2193.26534
+      }
+    ],
+    "floor": 0.04659,
+    "spearman_all": 0.11994,
+    "spearman_post": 0.13335
+  }
+}
