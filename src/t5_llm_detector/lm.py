@@ -17,7 +17,12 @@ def device_and_dtype():
     import torch
 
     if torch.cuda.is_available():
-        return "cuda", (torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16)   # T4: fp16
+        # bf16 only on GPUs that run it natively (Ampere+, compute capability >= 8). A T4 (7.5) reports bf16 as
+        # "supported" in recent torch but emulates it, several times slower than fp16. T5_DTYPE=bf16|fp16 forces.
+        forced = os.environ.get("T5_DTYPE", "").lower()
+        native_bf16 = torch.cuda.get_device_capability()[0] >= 8
+        bf16 = forced == "bf16" or (forced != "fp16" and native_bf16)
+        return "cuda", (torch.bfloat16 if bf16 else torch.float16)
     if torch.backends.mps.is_available():
         return "mps", torch.float16
     return "cpu", torch.float32
@@ -96,28 +101,43 @@ def token_stats(texts: list[str], tok, performer, device, observer=None, max_tok
     """
     import torch
 
+    def score_rows(idx):
+        """Forward the batch once; then the full-vocabulary statistics ONE text at a time in fp32 (a single
+        [tokens x vocab] table is ~150 MB for Qwen's 152k vocabulary; the whole batch at once was several GB)."""
+        enc = tok([texts[j] for j in idx], return_tensors="pt", padding=True, truncation=True,
+                  max_length=max_tokens).to(dev)
+        with torch.no_grad():
+            lp = performer(**enc).logits[:, :-1]
+            lo = observer(**enc).logits[:, :-1].to(lp.device) if observer is not None else None
+            target, mask = enc["input_ids"][:, 1:], enc["attention_mask"][:, 1:].bool()
+            for r, j in enumerate(idx):
+                m = mask[r]
+                logp = torch.log_softmax(lp[r, m].float(), -1)                     # [tokens, vocab]
+                nll = -logp.gather(1, target[r, m][:, None]).squeeze(1)
+                out[j, 0] = nll.mean().item()
+                out[j, 1] = nll.std(unbiased=False).item() if len(nll) > 1 else 0.0
+                if lo is not None:
+                    p_obs = torch.softmax(lo[r, m].float(), -1)
+                    x_ent = -(p_obs * logp).sum(-1).mean().item()                 # cross-perplexity (log)
+                    out[j, 2] = out[j, 0] / x_ent
+                    del p_obs
+                del logp
+        del lp, lo, enc
+
     tok.padding_side = "right"
     out = np.full((len(texts), 3), np.nan)
     order = np.argsort([len(t) for t in texts])
     dev = performer.device if hasattr(performer, "device") else device
     for i in range(0, len(texts), batch):
         idx = order[i:i + batch]
-        enc = tok([texts[j] for j in idx], return_tensors="pt", padding=True, truncation=True,
-                  max_length=max_tokens).to(dev)
-        with torch.no_grad():
-            logits_p = performer(**enc).logits[:, :-1].float()
-            logits_o = observer(**enc).logits[:, :-1].float().to(logits_p.device) if observer is not None else None
-        target = enc["input_ids"][:, 1:]
-        mask = enc["attention_mask"][:, 1:].bool()
-        nll = torch.nn.functional.cross_entropy(logits_p.transpose(1, 2), target, reduction="none")
-        nll_m = torch.where(mask, nll, torch.nan).cpu().numpy()
-        out[idx, 0] = np.nanmean(nll_m, axis=1)
-        out[idx, 1] = np.nanstd(nll_m, axis=1)
-        if logits_o is not None:
-            p_obs = torch.softmax(logits_o, -1)
-            x_ent = -(p_obs * torch.log_softmax(logits_p, -1)).sum(-1)          # [batch, tokens]
-            x_ppl = (x_ent * mask).sum(1) / mask.sum(1).clamp(min=1)
-            out[idx, 2] = out[idx, 0] / x_ppl.cpu().numpy()
-        del logits_p, logits_o
+        try:
+            score_rows(idx)
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            print(f"[lm] out of memory on a batch of {len(idx)}: one text at a time (lower --batch)", flush=True)
+            for j in idx:
+                score_rows([j])
+        if i // batch % 200 == 0:
+            print(f"[lm] scored {min(i + batch, len(texts)):,}/{len(texts):,} texts", flush=True)
     tok.padding_side = "left"
     return out

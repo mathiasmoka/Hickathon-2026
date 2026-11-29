@@ -137,3 +137,12 @@ Trained runs (`reports/t5_detector/runs/*/web_data.json`) appear on their own on
 exported with local paths shortened, latest run only. `.github/workflows/pages.yml` publishes `site/` on every push to
 `main` (one-time setup: Settings → Pages → Source: GitHub Actions). `docs/` is not used for Pages because it holds the
 organisers' documents.
+
+### Generator examples on the web page
+
+The "Generated training pairs" section of the Trained detectors page lists every generator with its pair counts
+(language × task) and example pairs. It reads `artifacts/t5_detector/paraphrases/*.parquet` once a Colab zip is
+unpacked. Until then, paste the output of the notebook cell "What was generated" into
+`reports/t5_detector/generator_examples/<generator>.txt`, as printed (one or several generators per file), and rerun
+`python -m src.t5_llm_detector site`. Presets without pairs yet are shown as "waiting".
+

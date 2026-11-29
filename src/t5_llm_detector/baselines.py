@@ -169,11 +169,15 @@ def run() -> None:
                                                    for src, g in v0.groupby(C.SOURCE)}
 
     # per-speech scores (no text) for the length analysis (long_speeches.py)
+    # each detector's own flag, with the thresholds used everywhere else on the site (long_speeches.py only filters)
     scores = df[[C.ID, C.SOURCE, "half", "n_words", "density", "theme", "genre"]].copy()
+    scores["flag_lexicon"] = df["flag"].to_numpy()
     if not mix.empty:
         scores = scores.merge(mix[[C.ID, "p_ai"]], on=C.ID, how="left")
+        scores["flag_mixture"] = scores["p_ai"].gt(0.5).where(scores["p_ai"].notna())
     if v0 is not None:
-        scores = scores.merge(v0[[C.ID, "score"]].rename(columns={"score": "v0_score"}), on=C.ID, how="left")
+        scores = scores.merge(v0[[C.ID, "score", "flag"]].rename(columns={"score": "v0_score", "flag": "flag_tfidf_v0"}),
+                              on=C.ID, how="left")
     scores.to_parquet(OUT_DIR / "scores.parquet", index=False)
 
     pd.concat(prev).to_csv(OUT_DIR / "prevalence.csv", index=False)
