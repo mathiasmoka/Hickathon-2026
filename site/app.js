@@ -171,7 +171,7 @@
   /* ---------------------------------------------------------- dot rows (svg) */
   function dotRows(container, o) {
     const W = Math.max(300, container.clientWidth || 700), narrow = W < 560;
-    const lw = narrow ? 118 : 200, rh = 26, m = { t: 8, r: 16, b: 36, l: lw };
+    const lw = narrow ? Math.min(160, W * 0.4) : 200, rh = 26, m = { t: 8, r: 16, b: 36, l: lw };
     const H = m.t + m.b + o.rows.length * rh;
     const s = svg(W, H);
     const f = o.log ? Math.log : (v) => v;
@@ -185,7 +185,7 @@
     if (o.xLabel) add(s, "text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, o.xLabel);
     o.rows.forEach((r, i) => {
       const y = m.t + i * rh + rh / 2;
-      add(s, "text", { x: m.l - 10, y: y + 4, "text-anchor": "end", style: `fill:${css("--ink")};font-size:${narrow ? 11 : 12}px` }, narrow && r.label.length > 20 ? r.label.slice(0, 19) + "…" : r.label);
+      add(s, "text", { x: m.l - 10, y: y + 4, "text-anchor": "end", style: `fill:${css("--ink")};font-size:${narrow ? 11 : 12}px` }, r.label.length > Math.floor(lw / 6.4) ? r.label.slice(0, Math.floor(lw / 6.4) - 1) + "…" : r.label);
       r.pts.forEach((p) => {
         if (p.v == null) return;
         if (p.lo != null && p.hi != null) add(s, "line", { x1: XV(p.lo), x2: XV(p.hi), y1: y + (p.dy || 0), y2: y + (p.dy || 0), stroke: p.color, "stroke-width": 1.8, opacity: 0.75 });
@@ -286,8 +286,10 @@
     const dets = activeDets.map((d) => ({ d, r: beforeAfter(d, src) })).filter((x) => x.r);
     const up = dets.filter((x) => x.r.after > x.r.before * 1.3);
     if (dets.length) rows.push({ hit: up.length === dets.length && dets.length > 1, warn: up.length > 0 && up.length < dets.length, t: `Detectors flagging ≥ 30 % more speeches after ChatGPT <span class="small">(${dets.map((x) => `${esc(x.d.name)} ×${fmt(x.r.after / Math.max(x.r.before, 0.05), 1)}`).join(" · ")})</span>`, v: `${up.length} / ${dets.length}`, link: "detectors" });
-    const L = ((CMP.long || {}).summary || []).find((r) => r.detector === "lexicon" && r.source === src && r.min_words === (CMP.long || {}).meta?.main_threshold);
-    if (L) rows.push({ hit: L.diff_lo > 0, warn: L.diff_lo <= 0 && L.ratio > 1.5, t: `Long speeches (≥ ${CMP.long.meta.main_threshold} words), lexicon detector`, v: `${fmt(L.before, 1)} → ${fmt(L.after, 1)} % <span class="small">[${fmt(L.diff_lo, 1)}, ${fmt(L.diff_hi, 1)}] pts</span>`, link: "long" });
+    // long speeches: trained detectors only, each with its own threshold
+    const LR = ((CMP.long || {}).summary || []).filter((r) => r.detector.startsWith("run:") && r.source === src && r.min_words === (CMP.long || {}).meta?.main_threshold);
+    const LS = LR.filter((r) => r.diff_lo > 0);
+    if (LR.length) rows.push({ hit: LS.length >= 2, warn: LS.length === 1, t: `Long speeches (≥ ${CMP.long.meta.main_threshold} words): trained detectors with a significant rise <span class="small">(${LR.map((r) => `${esc((RUNS.find((x) => `run:${x.run}` === r.detector) || {}).short_label || r.detector)} ${fmt(r.before, 1)}→${fmt(r.after, 1)} %`).join(" · ")})</span>`, v: `${LS.length} / ${LR.length}`, link: "long" });
     const pbest = {};
     (E.patterns || []).filter((r) => r.source === src && r.test === "real" && r.z > 3).forEach((r) => { if (!pbest[r.pattern] || r.z > pbest[r.pattern].z) pbest[r.pattern] = r; });
     const pat = Object.values(pbest).sort((a, b) => b.z - a.z);
@@ -297,7 +299,7 @@
     const em = (E.placebo_emotion || []).filter((r) => r.source === src);
     if (em.length) rows.push({ ok: em.every((r) => r.p > 0.1), neutral: true, t: "Emotion break at ChatGPT vs 37 placebo dates", v: `p ${em.map((r) => fmt(r.p, 2)).join(" / ")}`, link: "robustness" });
     if (last && last.z > 3 && up.length >= 2) return { status: "trace", badge: "Clear trace", head: src === "us_congress" ? "Chatbot-typical wording rose sharply in 2024, mostly in written tributes and recognitions. Every detector agrees." : "Chatbot-typical wording rose well above its trend, and the detectors agree.", rows };
-    if (up.length || (L && L.ratio > 1.5)) return { status: "weak", badge: "No population trace · unconfirmed signals", head: "The vocabulary follows its usual course. Some detectors move, but not all, and not significantly in every test: a lead to follow, not a finding.", rows };
+    if (up.length || LS.length) return { status: "weak", badge: "No population trace · unconfirmed signals", head: "The vocabulary follows its usual course. Some detectors move, but not all, and not significantly in every test: a lead to follow, not a finding.", rows };
     return { status: "none", badge: "No detectable trace", head: "Vocabulary, style and emotion all follow their usual course.", rows };
   }
 
@@ -334,8 +336,9 @@
     const cards = [];
     const u24 = ((E.event_study || {}).us_congress || []).find((r) => r.year === 2024);
     if (u24) cards.push({ who: "us_congress", v: `×${fmt(u24.ratio, 2)}`, k: `US LLM-marker rate in 2024 vs its 2015–22 trend (z = ${fmt(u24.z, 1)})`, href: "trend" });
-    const L = ((CMP.long || {}).summary || []).find((r) => r.detector === "lexicon" && r.source === "us_congress" && r.min_words === (CMP.long || {}).meta?.main_threshold);
-    if (L) cards.push({ who: "us_congress", v: `${fmt(L.before, 1)} → ${fmt(L.after, 1)} %`, k: `US speeches of ${CMP.long.meta.main_threshold}+ words flagged as AI-like, before vs after ChatGPT`, href: "long" });
+    const LU = ((CMP.long || {}).summary || []).filter((r) => r.detector.startsWith("run:") && r.source === "us_congress" && r.min_words === (CMP.long || {}).meta?.main_threshold);
+    if (LU.length) { const best = LU.slice().sort((a, b) => b.diff - a.diff)[0];
+      cards.push({ who: "us_congress", v: `${fmt(best.before, 1)} → ${fmt(best.after, 1)} %`, k: `long US speeches (${CMP.long.meta.main_threshold}+ words) flagged, before vs after ChatGPT, by the trained run with the largest rise (${esc(DETNAME[best.detector] || best.detector)})`, href: "long" }); }
     const pw = (E.power || []).filter((r) => r.setup === "real" && r.lambda === 3 && r.mds != null);
     if (pw.length) { const a = pw.find((r) => r.source === "assemblee"), s = pw.find((r) => r.source === "senat");
       cards.push({ who: "assemblee", who2: "senat", v: `≤ ${Math.max(a ? a.mds : 0, s ? s.mds : 0)} %`, k: "of French speeches could be chatbot-drafted without the trend test noticing", href: "robustness" }); }
@@ -528,24 +531,29 @@
     $("#det-meta").innerHTML = `${activeDets.length} detectors with results · ${B ? `label-free baselines computed on ${int(B.summary.n_speeches)} speeches of 100–1,500 words (${esc(B.summary.generated || "")})` : "baselines not computed yet: python -m src.t5_llm_detector baselines"} · ${RUNS.length} trained detector run${RUNS.length === 1 ? "" : "s"}`;
     $("#cmp-src").innerHTML = SRC.map((s) => `<button type="button" data-v="${s}" aria-pressed="${s === "us_congress"}">${SHORT[s]}</button>`).join("");
     let src = seg($("#cmp-src"), (v) => { src = v; draw(); drawTbl(); });
-    const LP = (CMP.long || {}).prevalence || [], LT = ((CMP.long || {}).meta || {}).thresholds || [];
-    $("#cmp-len").innerHTML = `<option value="0">all speeches (≥ 100 words)</option>` + LT.filter((t) => t > 100).map((t) => `<option value="${t}">long only: ≥ ${t} words</option>`).join("");
+    const LM = (CMP.long || {}).meta || {}, LP = (CMP.long || {}).prevalence || [];
+    // the chart shows only detectors trained with our procedure (labelled pairs, held-out 1 % threshold)
+    const plotDets = activeDets.filter((d) => d.run);
+    const LT = plotDets.length ? (LM.run_thresholds || []) : (LM.thresholds || []);
+    $("#cmp-len").innerHTML = `<option value="0">all speeches</option>` + LT.filter((t) => t > 100).map((t) => `<option value="${t}">long only: ≥ ${t} words</option>`).join("");
     if (!LT.length) $("#cmp-len").disabled = true;
-    // the same flags restricted to long speeches (baseline detectors only; trained runs keep all speeches)
-    const seriesLen = (d, s) => { const t = +$("#cmp-len").value; if (!t || !["lexicon", "mixture", "tfidf_v0"].includes(d.key)) return series(d, s);
-      return LP.filter((r) => r.detector === d.key && r.min_words === t && r.source === s).sort((a, b) => a.half - b.half); };
+    const lkey = (d) => (d.run ? `run:${d.run.run}` : d.key);       // key of the detector in the long-speech outputs
+    // same flags, restricted to long speeches
+    const seriesLen = (d, s) => { const t = +$("#cmp-len").value; if (!t) return series(d, s);
+      return LP.filter((r) => r.detector === lkey(d) && r.min_words === t && r.source === s).sort((a, b) => a.half - b.half); };
     $("#cmp-len").addEventListener("change", () => { draw(); drawTbl(); });
-    const vis = new Set(activeDets.map((d) => d.key));
-    activeDets.forEach((d) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": "true" }, `<span class="dot" style="background:${detColor(d)}"></span>${esc(d.name)}`);
+    const vis = new Set(plotDets.map((d) => d.key));
+    if (!plotDets.length) $("#ch-cmp").innerHTML = `<p class="small">No trained detector run yet.</p>`;
+    plotDets.forEach((d) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": "true" }, `<span class="dot" style="background:${detColor(d)}"></span>${esc(d.name)}`);
       b.addEventListener("click", () => { vis.has(d.key) ? vis.delete(d.key) : vis.add(d.key); b.setAttribute("aria-pressed", vis.has(d.key)); draw(); }); $("#cmp-chips").appendChild(b); });
     const draw = () => xy($("#ch-cmp"), { x: [2015, 2026.6], ref: 1, zeroBase: true, endLabels: true, yLabel: "% flagged", tipFmt: (v) => pct(v, 2), yFmt: (v) => `${v} %`, xLabelFmt: (x) => halfFmt(x - 0.25),
-      series: activeDets.filter((d) => vis.has(d.key)).map((d) => { const s = seriesLen(d, src); return { name: d.name, color: detColor(d), dash: d.dash, gap: 0.6, dots: true, r: 2.6,
+      series: plotDets.filter((d) => vis.has(d.key)).map((d) => { const s = seriesLen(d, src); return { name: d.name, color: detColor(d), dash: false, gap: 0.6, dots: true, r: 2.6,
         pts: s.map((r) => [r.half + 0.25, r.flagged_pct]), band: s[0] && s[0].ci_low != null ? s.map((r) => [r.half + 0.25, r.ci_low, r.ci_high]) : null, tip: (i) => s[i].n ? ` <span style="opacity:.75">n ${int(s[i].n)}</span>` : "" }; }).filter((x) => x.pts.length) });
-    on("detectors", draw);
+    if (plotDets.length) on("detectors", draw);
     const drawTbl = () => {
     const t = +$("#cmp-len").value, LS = (CMP.long || {}).summary || [];
     const cells = []; activeDets.forEach((d) => SRC.forEach((s) => {
-      const L = t && ["lexicon", "mixture", "tfidf_v0"].includes(d.key) ? LS.find((x) => x.detector === d.key && x.source === s && x.min_words === t) : null;
+      const L = t ? LS.find((x) => x.detector === lkey(d) && x.source === s && x.min_words === t) : null;
       const r = t ? (L ? { before: L.before, after: L.after, sig: L.diff_lo > 0, ci: [L.diff_lo, L.diff_hi] } : null) : beforeAfter(d, s); if (r) cells.push({ d, s, ...r }); }));
     $("#cmp-tbl").innerHTML = table([{ h: "Detector", f: (c) => `<span class="dot" style="background:${detColor(c.d)}"></span> ${esc(c.d.name)}` }, { h: "Chamber", f: (c) => chamber(c.s) },
       { h: "Before", r: 1, f: (c) => pct(c.before, 2) }, { h: "After", r: 1, f: (c) => pct(c.after, 2) },
@@ -610,19 +618,20 @@
     $("#runs-cmp").innerHTML = table([
       { h: "Run", f: (r) => `<b>${esc(L(r))}</b><br><span class="small"><code>${esc(r.run)}</code></span>` },
       { h: "Pairs", r: 1, f: (r) => int(r.n_pairs) },
+      { h: "Speeches scored", r: 1, f: (r) => (r.scored_words ? `${r.scored_words[0]}–${r.scored_words[1]} words` : "–") + (r.long_only ? ` <span class="pill acc">long</span>` : "") },
       { h: "AUC EN / FR", r: 1, f: (r) => `${fmt((r.auc || {}).en, 3)} / ${fmt((r.auc || {}).fr, 3)}` },
       { h: "Caught at 1 % EN / FR", r: 1, f: (r) => `${pct(((r.tpr_at_fpr || {}).en || 0) * 100, 0)} / ${pct(((r.tpr_at_fpr || {}).fr || 0) * 100, 0)}` },
       ...SRC.map((s) => ({ h: `${SHORT[s]} % flagged`, r: 1, f: (r) => ba(r, s) })),
     ], RUNS);
     const drawRuns = () => dotRows($("#ch-runs"), { domain: [0.5, 1], ticks: [0.5, 0.6, 0.7, 0.8, 0.9, 1], refs: [0.5], xLabel: "AUC (0.5 = chance, 1 = perfect)",
-      rows: RUNS.map((r) => ({ label: L(r), pts: [
+      rows: RUNS.map((r) => ({ label: r.short_label || L(r), pts: [
         ...Object.entries(r.auc || {}).map(([l, v]) => ({ v, color: l === "en" ? color("us_congress") : color("assemblee"), tip: `<b>${esc(L(r))}</b><br>held-out AUC ${l.toUpperCase()} ${fmt(v, 3)}` })),
         ...(r.unseen_generator || []).filter((u) => u.auc != null).map((u) => ({ v: u.auc, color: css("--ink-2"), open: true, tip: `<b>${esc(L(r))}</b><br>unseen ${esc(u.held_out_generator)} (${esc(u.model)}): ${fmt(u.auc, 3)}` }))] })) });
     const drawRunsAfter = () => {
       const vals = RUNS.flatMap((r) => SRC.flatMap((s) => [(r.flagged_before_pct || {})[s], (r.flagged_after_pct || {})[s]])).filter((v) => v != null);
       const off = { assemblee: -6, senat: 0, us_congress: 6 };
       dotRows($("#ch-runs-after"), { domain: [0, Math.max(...vals, 2) * 1.12], refs: [1], xLabel: "% of real speeches flagged", tickFmt: (v) => `${v} %`,
-        rows: RUNS.map((r) => ({ label: L(r), pts: SRC.flatMap((s) => { const fb = (r.flagged_before_pct || {})[s], fa = (r.flagged_after_pct || {})[s];
+        rows: RUNS.map((r) => ({ label: r.short_label || L(r), pts: SRC.flatMap((s) => { const fb = (r.flagged_before_pct || {})[s], fa = (r.flagged_after_pct || {})[s];
           return [{ v: fb, color: color(s), open: true, dy: off[s], tip: `<b>${esc(L(r))}</b><br>${LBL[s]}, 2019 – mid-2022: ${pct(fb, 2)}` },
             { v: fa, lo: fb, hi: fa, color: color(s), dy: off[s], tip: `<b>${esc(L(r))}</b><br>${LBL[s]}, 2023+: ${pct(fa, 2)} (before ${pct(fb, 2)})` }]; }) })) });
     };
@@ -864,13 +873,17 @@
 
   /* ========================================================= LONG SPEECHES */
   const DETNAME = { lexicon: "Lexicon threshold", tfidf_v0: "TF-IDF v0", mixture: "Poisson mixture" };
+  RUNS.forEach((r) => { DETNAME[`run:${r.run}`] = r.label || r.run; });
   function longPage() {
     const L = CMP.long; if (!L) { $("#ch-long").innerHTML = `<p class="small">Run <code>python -m src.t5_llm_detector long</code>.</p>`; return; }
     const main = L.meta.main_threshold; $("#long-thr").textContent = main;
-    $("#long-meta").innerHTML = `Main threshold: <b>${main} words</b> (sensitivity: ${L.meta.thresholds.join(", ")}) · speeches up to ${int(L.meta.max_words)} words · same detectors and thresholds as on Detectors compared; only the speeches counted change`;
-    const dets = [...new Set(L.summary.map((r) => r.detector))];
+    // trained detectors only (labelled pairs, held-out 1 % threshold): the label-free baselines are left out
+    const dets = [...new Set(L.summary.map((r) => r.detector))].filter((d) => d.startsWith("run:"));
+    const TH = L.meta.run_thresholds || [100, 200, 300];
+    $("#long-meta").innerHTML = `Main threshold: <b>${main} words</b> (sensitivity: ${TH.join(", ")}) · ${dets.length} trained detectors, each with its own threshold; only the speeches counted change`;
+    if (!dets.length) { $("#ch-long").innerHTML = `<p class="small">No trained detector run yet.</p>`; return; }
     $("#long-det").innerHTML = dets.map((d) => `<option value="${d}">${DETNAME[d] || d}</option>`).join("");
-    $("#long-min").innerHTML = L.meta.thresholds.map((t) => `<option value="${t}"${t === main ? " selected" : ""}>≥ ${t} words</option>`).join("");
+    $("#long-min").innerHTML = TH.filter((t) => t > 100).map((t) => `<option value="${t}"${t === main ? " selected" : ""}>≥ ${t} words</option>`).join("");
     $("#long-src").innerHTML = SRC.map((s) => `<button type="button" data-v="${s}" aria-pressed="${s === "us_congress"}">${SHORT[s]}</button>`).join("");
     let src = seg($("#long-src"), (v) => { src = v; draw(); });
     const pick = (det, t, s) => L.prevalence.filter((r) => r.detector === det && r.min_words === t && r.source === s).sort((a, b) => a.half - b.half);
@@ -878,14 +891,14 @@
       const det = $("#long-det").value, t = +$("#long-min").value, a = pick(det, t, src), b = pick(det, 100, src);
       xy($("#ch-long"), { x: [2015, 2026.6], ref: 1, zeroBase: true, endLabels: true, yLabel: "% flagged", tipFmt: (v) => pct(v, 2), yFmt: (v) => `${v} %`, xLabelFmt: (x) => halfFmt(x - 0.25),
         series: [{ name: `≥ ${t} words`, color: color(src), dots: true, r: 2.8, gap: 0.6, pts: a.map((r) => [r.half + 0.25, r.flagged_pct]), band: a.map((r) => [r.half + 0.25, r.ci_low, r.ci_high]), tip: (i) => ` <span style="opacity:.75">n ${int(a[i].n)}</span>` },
-          ...(t !== 100 ? [{ name: "all speeches", color: css("--ink-3"), dash: true, width: 1.6, gap: 0.6, pts: b.map((r) => [r.half + 0.25, r.flagged_pct]) }] : [])].filter((x) => x.pts.length) });
+          ...(t !== 100 ? [{ name: "all scored", color: css("--ink-3"), dash: true, width: 1.6, gap: 0.6, pts: b.map((r) => [r.half + 0.25, r.flagged_pct]) }] : [])].filter((x) => x.pts.length) });
       const sm = L.summary.filter((r) => r.detector === det);
-      xy($("#ch-long-sens"), { x: [Math.min(...L.meta.thresholds) - 30, Math.max(...L.meta.thresholds) + 30], releases: false, ref: 1, zeroBase: true, endLabels: true, height: 280,
-        xTicks: L.meta.thresholds, yLabel: "after / before", tipFmt: (v) => `×${fmt(v)}`, yFmt: (v) => `×${v}`, xLabelFmt: (x) => `≥ ${x} words`,
+      xy($("#ch-long-sens"), { x: [Math.min(...TH) - 30, Math.max(...TH) + 30], releases: false, ref: 1, zeroBase: true, endLabels: true, height: 280,
+        xTicks: TH, yLabel: "after / before", tipFmt: (v) => `×${fmt(v)}`, yFmt: (v) => `×${v}`, xLabelFmt: (x) => `≥ ${x} words`,
         series: SRC.map((s) => { const r = sm.filter((x) => x.source === s).sort((p, q) => p.min_words - q.min_words); return { name: SHORT[s], color: color(s), dots: true, pts: r.map((x) => [x.min_words, x.ratio]), tip: (i) => ` <span style="opacity:.75">${fmt(r[i].before)} → ${fmt(r[i].after)} %</span>` }; }).filter((x) => x.pts.length) });
     };
     $("#long-det").addEventListener("change", draw); $("#long-min").addEventListener("change", draw); on("long", draw);
-    const rows = L.summary.filter((r) => r.min_words === main).sort((a, b) => dets.indexOf(a.detector) - dets.indexOf(b.detector) || SRC.indexOf(a.source) - SRC.indexOf(b.source));
+    const rows = L.summary.filter((r) => r.min_words === main && dets.includes(r.detector)).sort((a, b) => dets.indexOf(a.detector) - dets.indexOf(b.detector) || SRC.indexOf(a.source) - SRC.indexOf(b.source));
     $("#long-tbl").innerHTML = table([{ h: "Detector", f: (r) => DETNAME[r.detector] || r.detector }, { h: "Chamber", f: (r) => chamber(r.source) },
       { h: "Before", r: 1, f: (r) => pct(r.before, 2) }, { h: "After", r: 1, f: (r) => pct(r.after, 2) },
       { h: "Difference [95 % CI]", r: 1, f: (r) => { const t = `${r.diff > 0 ? "+" : ""}${fmt(r.diff, 2)} pts <span class="small">[${fmt(r.diff_lo, 2)}, ${fmt(r.diff_hi, 2)}]</span>`; return r.diff_lo > 0 ? `<b style="color:var(--bad)">${t}</b>` : t; } },

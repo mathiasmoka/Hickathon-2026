@@ -188,7 +188,16 @@ def _run_summary(web: dict) -> dict:
     gen_short = " + ".join(_short_gen(g) for g in used) or "?"
     return {
         "run": run, "generated": web.get("generated"),
-        "label": f"{short}{f' ({enc})' if enc else ''} · {gen_short}",
+        "label": f"{short}{f' ({enc})' if enc else ''} · {gen_short}"
+                 + (f" · {sw[0]}–{sw[1]} words" if (sw := cfg.get("speech_words")) else ""),
+        # compact name for chart axes: "XLM-R · Qwen 0.5B · long"
+        "short_label": ({"tfidf_lr": "TF-IDF char", "tfidf_word_char_lr": "TF-IDF w+c"}.get(det)
+                        or {"xlm-roberta-base": "XLM-R", "multilingual-e5-base": "e5", "xlm-roberta-large": "XLM-R L",
+                            "mdeberta-v3-base": "mDeBERTa"}.get(enc, enc or det))
+                       + f" · {gen_short}" + (" · long" if cfg.get("speech_words") else ""),
+        # length range of the real speeches the run scored: a run trained on long pairs only scores long speeches
+        "scored_words": cfg.get("speech_words") or cfg.get("apply_words"),
+        "long_only": bool(cfg.get("speech_words")),
         "generators_used": used, "n_pairs": sum(used.values()),
         "figures": [f"img/runs/{run}/{p.name}" for p in sorted((K.RUNS_DIR / run).glob("0*.png"))],
         "detector": det, "encoder": enc or cfg.get("encoder"),

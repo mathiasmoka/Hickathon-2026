@@ -168,15 +168,17 @@
   <p class="prose">No speech comes labelled as AI-written, so no single detector can be trusted on its own. We build several
     that rest on different assumptions. Some need no labels at all; others learn from synthetic AI rewrites. A real effect
     should show up in all of them, in the same chambers and the same periods.</p>
-  <div class="fig flush"><div class="hd"><h3>Catalogue</h3></div><div class="bd"><div class="scroll-x" id="catalog"></div></div></div>
-  <div class="fig"><div class="hd"><h3>Share of speeches flagged, per half-year</h3><div class="ctl"><span class="lab">Speeches counted</span><select id="cmp-len" aria-label="Minimum speech length"></select></div><div class="seg" id="cmp-src" role="group" aria-label="Chamber"></div><button class="btn png" type="button">Copy PNG</button></div>
+  <div class="fig"><div class="hd"><h3>Share of speeches flagged by our trained detectors, per half-year</h3><div class="ctl"><span class="lab">Speeches counted</span><select id="cmp-len" aria-label="Minimum speech length"></select></div><div class="seg" id="cmp-src" role="group" aria-label="Chamber"></div><button class="btn png" type="button">Copy PNG</button></div>
     <div class="bd"><div class="ctl" id="cmp-chips" style="margin-bottom:10px"></div><div class="chart" id="ch-cmp"></div></div>
-    <p class="cap">Each detector's threshold flags 1&nbsp;% of all pre-ChatGPT speeches (dashed line). The "Speeches counted" selector keeps those thresholds and only restricts the chart to long speeches. The Poisson mixture shows the share with P(AI)&nbsp;&gt;&nbsp;0.5, and its
-      floor is the pre-release level. Hover for values. In the Assemblée, the TF-IDF v0 detector rises (about ×2) while the lexicon threshold
-      does not. v0 was trained on a single small generator and has no unseen-generator test. It may also be picking up the change of legislature in June 2022
-      (new members, new styles), so we treat that rise as unconfirmed.</p></div>
+    <p class="cap">Only the detectors trained with our procedure: labelled human / AI pairs, folds split by speech, and a threshold
+      flagging 1&nbsp;% of held-out 2016–21 human speeches (dashed line). The label-free baselines and the first TF-IDF prototype do not follow
+      that procedure, so they stay out of this chart; they are in the catalogue and the table below. "Speeches counted" keeps each run's threshold
+      and only restricts the chart to longer speeches. Most runs scored speeches of 120–350 words, so "≥ 300 words" means 300–350 for them.
+      Runs marked "250–450 words" were trained on long pairs and only score long speeches, so their line is long speeches even under "all speeches".
+      Hover for values.</p></div>
+  <div class="fig flush"><div class="hd"><h3>Catalogue</h3></div><div class="bd"><div class="scroll-x" id="catalog"></div></div></div>
   <div class="fig flush"><div class="hd"><h3>Before vs after, every detector × chamber</h3></div><div class="bd"><div class="scroll-x" id="cmp-tbl"></div></div>
-    <p class="cap" style="padding-top:12px">% flagged in 2019 – mid-2022 vs 2023 and after, for the speeches selected above. Ratio &gt; 1 = more AI-like speeches after ChatGPT; red = ratio ≥ 1.3 (all speeches) or 95&nbsp;% interval of the difference above zero (long only). With "long only", the label-free and TF-IDF detectors keep their thresholds and only the speeches counted change (see <a href="#long">Long speeches only</a>); trained runs always count all speeches.</p></div>
+    <p class="cap" style="padding-top:12px">% flagged in 2019 – mid-2022 vs 2023 and after, for the speeches selected above. Ratio &gt; 1 = more AI-like speeches after ChatGPT; red = ratio ≥ 1.3 (all speeches) or 95&nbsp;% interval of the difference above zero (long only). With "long only", every detector keeps its threshold and only the speeches counted change (see <a href="#long">Long speeches only</a>).</p></div>
   <div class="grid2">
     <div class="fig flush"><div class="hd"><h3>Do the label-free detectors agree? (US test split)</h3></div><div class="bd" id="agree"></div></div>
     <div class="fig flush"><div class="hd"><h3>Poisson mixture fits</h3></div><div class="bd" id="mixfits"></div>
@@ -191,8 +193,9 @@
   <p class="prose">A one-line reply ("I yield back", "Très bien !") is almost never drafted with a chatbot, and it contains too few
     words to be detected. Prepared statements are where AI drafting is most likely, so we look at the share of AI-like speeches among
     <b>long speeches only</b>: at least <b id="long-thr">300</b> words, the "prepared speech" cut already used in the EDA.</p>
-  <div class="callout" style="margin:0 0 18px;max-width:900px"><b>Same detectors, same thresholds.</b> These are exactly the detectors of
-    <a href="#detectors">Detectors compared</a>, with each speech keeping the flag it already had. Only the speeches counted change.
+  <div class="callout" style="margin:0 0 18px;max-width:900px"><b>Same detectors, same thresholds.</b> These are the detectors we trained with our procedure, as on
+    <a href="#detectors">Detectors compared</a> (the label-free baselines are left out). Each speech keeps the flag it already had; only the speeches counted change.
+    Most runs scored speeches of 120–350 words, so "≥ 300 words" means 300–350 for them. The run marked "250–450 words" only scored long speeches.
     The pre-ChatGPT share among long speeches is therefore not 1&nbsp;% by construction: it shows how often long speeches were flagged before
     any chatbot existed, and the before/after comparison is made within the same length class.</div>
   <div class="fig"><div class="hd"><h3>% flagged per half-year</h3>
@@ -200,16 +203,16 @@
       <span class="lab">Min. length</span><select id="long-min" aria-label="Minimum length"></select></div>
       <div class="seg" id="long-src" role="group" aria-label="Chamber"></div><button class="btn png" type="button">Copy PNG</button></div>
     <div class="bd"><div class="chart" id="ch-long"></div></div>
-    <p class="cap">Solid line: speeches of at least the selected length (95&nbsp;% band). Dashed grey line: all speeches (100 words or more), as on
+    <p class="cap">Solid line: speeches of at least the selected length (95&nbsp;% band). Dashed grey line: every speech the run scored, as on
       Detectors compared. Same flags in both, so the gap between the lines shows how long speeches differ. Thin dashed line: 1&nbsp;%, the false-positive
-      rate each threshold was set at on all pre-ChatGPT speeches.</p></div>
+      rate each threshold was set at on held-out 2016–21 speeches.</p></div>
   <div class="fig"><div class="hd"><h3>Does the rise grow as short replies are removed?</h3><button class="btn png" type="button">Copy PNG</button></div>
     <div class="bd"><div class="chart" id="ch-long-sens"></div></div>
     <p class="cap">After / before ratio (2023+ vs 2019 – mid-2022) as a function of the minimum length, for the selected detector.</p></div>
   <div class="fig flush"><div class="hd"><h3>Before vs after, at the main threshold</h3></div><div class="bd"><div class="scroll-x" id="long-tbl"></div></div>
     <p class="cap" style="padding-top:12px">Difference in percentage points with its 95&nbsp;% interval. Bold red: the interval excludes zero. Read the differences, not the ratios:
-      before ChatGPT, long French speeches were almost never flagged (0.1–0.2&nbsp;%), so a ratio of ×5 or ×14 can rest on a handful of speeches.
-      In France, only the TF-IDF v0 detector rises among long speeches. The label-free lexicon detector does not, so this stays unconfirmed.</p></div>
+      before ChatGPT, long speeches were rarely flagged (often under 0.5&nbsp;%), so a large ratio can rest on a handful of speeches. Only a rise
+      found by several runs is worth reporting.</p></div>
 </article>
 
 <!-- ===================================================== TRAINED DETECTORS -->
