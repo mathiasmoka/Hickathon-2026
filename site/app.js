@@ -7,6 +7,7 @@
   const D = S.detector || {};
   const B = D.baselines || null;
   const RUNS = D.runs || [];
+  const CMP = S.compare || {};
   const SRC = ["assemblee", "senat", "us_congress"];
   const LBL = Object.assign({ assemblee: "Assemblée nationale", senat: "Sénat", us_congress: "US Congress", uk_commons: "UK Commons", italia: "Italia" }, S.labels || {});
   const SHORT = { assemblee: "Assemblée", senat: "Sénat", us_congress: "US Congress", uk_commons: "UK Commons", italia: "Italy" };
@@ -93,7 +94,7 @@
   function xy(container, o) {
     const W = Math.max(300, container.clientWidth || 700), narrow = W < 560;
     const H = o.height || (narrow ? 260 : 340);
-    const m = { t: 16, r: o.endLabels && !narrow ? 150 : 16, b: 30, l: 50 };
+    const m = { t: o.events ? 44 : 16, r: o.endLabels && !narrow ? 150 : 16, b: 30, l: 50 };
     const s = svg(W, H);
     const all = [];
     o.series.forEach((se) => { (se.pts || []).forEach((p) => p[1] != null && all.push(p[1])); (se.band || se.whisk || []).forEach((p) => { if (p[1] != null) all.push(p[1]); if (p[2] != null) all.push(p[2]); }); });
@@ -139,6 +140,7 @@
       for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
       ends.forEach((e) => add(s, "text", { x: e.x + 8, y: e.y + 4, class: "end", style: `fill:${e.c}` }, e.t.length > 22 ? e.t.slice(0, 21) + "…" : e.t));
     }
+    if (o.events) drawEvents(s, o.events, X, m, H, x0, x1);
     const hl = add(s, "line", { y1: m.t, y2: H - m.b, class: "hover-line", opacity: 0 });
     const ov = add(s, "rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.b - m.t, fill: "transparent" });
     const xs = [...new Set(o.series.flatMap((se) => (se.pts || []).map((p) => p[0])))].sort((a, b) => a - b);
@@ -181,6 +183,7 @@
       add(s, "text", { x: m.l - 10, y: y + 4, "text-anchor": "end", style: `fill:${css("--ink")};font-size:${narrow ? 11 : 12}px` }, narrow && r.label.length > 20 ? r.label.slice(0, 19) + "…" : r.label);
       r.pts.forEach((p) => {
         if (p.v == null) return;
+        if (p.lo != null && p.hi != null) add(s, "line", { x1: XV(p.lo), x2: XV(p.hi), y1: y + (p.dy || 0), y2: y + (p.dy || 0), stroke: p.color, "stroke-width": 1.8, opacity: 0.75 });
         const c = add(s, "circle", { cx: XV(p.v), cy: y + (p.dy || 0), r: 5, fill: p.open ? css("--surface") : p.color, "fill-opacity": p.alpha ?? 1, stroke: p.color, "stroke-width": 1.8 });
         if (p.tip) { c.addEventListener("mousemove", (ev) => showTip(p.tip, ev.pageX, ev.pageY)); c.addEventListener("mouseleave", hideTip); c.addEventListener("touchstart", (ev) => showTip(p.tip, ev.touches[0].pageX, ev.touches[0].pageY), { passive: true }); }
       });
@@ -234,39 +237,118 @@
     document.body.classList.remove("nav-open");
     renderPage(page.id);
     window.scrollTo(0, 0);
+    requestAnimationFrame(() => window.scrollTo(0, 0));   // after the browser's own jump to the element with that id
   }
   function renderPage(id) { (renderers[id] || []).forEach((f) => { try { f(); } catch (e) { console.error(e); } }); }
   window.addEventListener("hashchange", () => show(location.hash.slice(1)));
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => current && renderPage(current), 120); });
 
   /* ============================================================= OVERVIEW */
+  const DESC = {
+    data: "Which chambers can answer, and which serve as controls.", vocabulary: "Chatbot-typical words, one by one and as an index.",
+    trend: "Each year against its own 2015–22 trend, with intervals.", themes: "The marker rise within each policy theme.",
+    sentences: "\"A testament to\", \"Moreover,\": LLM sentence patterns.", robustness: "False alarms, statistical power, genres, emotion.",
+    detectors: "Lexicon, Poisson mixture and TF-IDF detectors side by side.", long: "The AI-like share among speeches of 300+ words.",
+    trained: "Detectors trained on AI rewrites; the model zoo.", where: "Flags by genre, length and theme.",
+    "themes-time": "What each parliament talks about, with key events.", countries: "Emotion across languages, corrected with a Strasbourg baseline.",
+    institutions: "Lower vs upper house, with topics, formats and size controlled.", limits: "What the evidence can and cannot say.",
+    reproduce: "Commands to rebuild every number, and the logs.", figures: "Every static figure of the analysis reports." };
+  const FLOW = [
+    { t: "Data", k: "551,850 speeches", body: `<ul class="clean"><li>Assemblée nationale, Sénat and US Congress since 2010 (train and test splits together).</li>
+      <li>ChatGPT: 30 Nov 2022. After it: Assemblée 39,345 · Sénat 39,074 · US Congress 11,867 speeches.</li>
+      <li>UK Commons (to 2019) and Italy (to 2022) never saw ChatGPT, so they serve as <b>controls</b>.</li></ul>`, links: [["data", "Data & coverage"]] },
+    { t: "Population traces", k: "words, trends, patterns", body: `<ul class="clean"><li>Chatbot-typical marker words fixed from the literature <i>before</i> looking at the data.</li>
+      <li>Each year against its 2015–22 trend, word discovery replicated on the test split, LLM sentence patterns.</li>
+      <li>Placebo dates, templates counted once, theme mix held fixed.</li></ul>`, links: [["vocabulary", "Vocabulary"], ["trend", "Trend test"], ["sentences", "Sentence patterns"]] },
+    { t: "Speech-level detectors", k: "", body: "", links: [["detectors", "Detectors compared"], ["long", "Long speeches"], ["trained", "Trained detectors"]] },
+    { t: "Checks & comparisons", k: "controls, languages, institutions", body: `<ul class="clean"><li>Fake release dates in the UK and Italy; power by injecting markers into real speeches.</li>
+      <li>Cross-country emotion corrected for language using the same European Parliament debates in English, French and Italian.</li>
+      <li>Lower vs upper houses at equal topic, format, length and year.</li></ul>`, links: [["robustness", "Robustness"], ["countries", "Across countries"], ["institutions", "Within countries"]] },
+  ];
+
+  function verdictFor(src) {
+    const rows = [], ES = (E.event_study || {})[src] || [], last = ES.filter((r) => !r["in baseline"]).slice(-1)[0];
+    const control = src === "uk_commons" || src === "italia";
+    if (control) {
+      const F = (E.false_positive || []).filter((r) => r.source === src);
+      const zmax = Math.max(...F.map((r) => Math.abs(r.z))), mk = F.reduce((a, r) => a + r.markers, 0);
+      rows.push({ ok: zmax < 2.5, t: `Marker rate vs trend at a <b>fake</b> release date (${F.map((r) => r.year).join(", ")})`, v: `max |z| ${fmt(zmax, 1)}`, link: "robustness" });
+      rows.push({ ok: mk === 0, t: "Chatbot marker words among the words that rose", v: `${mk}`, link: "robustness" });
+      rows.push({ ok: true, neutral: true, t: `Series ends in ${src === "uk_commons" ? "2019" : "2022"}, before generative AI was widespread`, v: "control", link: "data" });
+      return { status: "control", badge: "Control · no false alarm", head: `${LBL[src]} never saw ChatGPT, so a sound test must find nothing here. It finds nothing.`, rows };
+    }
+    if (last) rows.push({ hit: last.z > 3, t: `LLM-marker rate in ${last.year} vs its 2015–22 trend`, v: `×${fmt(last.ratio)} · z ${fmt(last.z, 1)}`, link: "trend" });
+    const dets = activeDets.map((d) => ({ d, r: beforeAfter(d, src) })).filter((x) => x.r);
+    const up = dets.filter((x) => x.r.after > x.r.before * 1.3);
+    if (dets.length) rows.push({ hit: up.length === dets.length && dets.length > 1, warn: up.length > 0 && up.length < dets.length, t: `Detectors flagging ≥ 30 % more speeches after ChatGPT <span class="small">(${dets.map((x) => `${esc(x.d.name)} ×${fmt(x.r.after / Math.max(x.r.before, 0.05), 1)}`).join(" · ")})</span>`, v: `${up.length} / ${dets.length}`, link: "detectors" });
+    const L = ((CMP.long || {}).summary || []).find((r) => r.detector === "lexicon" && r.source === src && r.min_words === (CMP.long || {}).meta?.main_threshold);
+    if (L) rows.push({ hit: L.diff_lo > 0, warn: L.diff_lo <= 0 && L.ratio > 1.5, t: `Long speeches (≥ ${CMP.long.meta.main_threshold} words), lexicon detector`, v: `${fmt(L.before, 1)} → ${fmt(L.after, 1)} % <span class="small">[${fmt(L.diff_lo, 1)}, ${fmt(L.diff_hi, 1)}] pts</span>`, link: "long" });
+    const pbest = {};
+    (E.patterns || []).filter((r) => r.source === src && r.test === "real" && r.z > 3).forEach((r) => { if (!pbest[r.pattern] || r.z > pbest[r.pattern].z) pbest[r.pattern] = r; });
+    const pat = Object.values(pbest).sort((a, b) => b.z - a.z);
+    rows.push({ hit: pat.length > 0, t: "LLM sentence patterns above trend (z > 3)", v: pat.length ? pat.slice(0, 2).map((r) => `"${esc(r.pattern)}" ×${fmt(r.ratio, 1)} <span class="small">(${r.year})</span>`).join(", ") : "none", link: "sentences" });
+    const pw = (E.power || []).find((r) => r.setup === "real" && r.source === src && r.lambda === 3);
+    if (pw && pw.mds != null) rows.push({ neutral: true, ok: true, t: "Smallest AI-drafted share the trend test would have caught (chatbot intensity)", v: `${pw.mds} %`, link: "robustness" });
+    const em = (E.placebo_emotion || []).filter((r) => r.source === src);
+    if (em.length) rows.push({ ok: em.every((r) => r.p > 0.1), neutral: true, t: "Emotion break at ChatGPT vs 37 placebo dates", v: `p ${em.map((r) => fmt(r.p, 2)).join(" / ")}`, link: "robustness" });
+    if (last && last.z > 3 && up.length >= 2) return { status: "trace", badge: "Clear trace", head: src === "us_congress" ? "Chatbot-typical wording rose sharply in 2024, mostly in written tributes and recognitions. Every detector agrees." : "Chatbot-typical wording rose well above its trend, and the detectors agree.", rows };
+    if (up.length || (L && L.ratio > 1.5)) return { status: "weak", badge: "No population trace · unconfirmed signals", head: "The vocabulary follows its usual course. Some detectors move, but not all, and not significantly in every test: a lead to follow, not a finding.", rows };
+    return { status: "none", badge: "No detectable trace", head: "Vocabulary, style and emotion all follow their usual course.", rows };
+  }
+
   function overview() {
-    $("#meta").innerHTML = `generated ${esc(S.generated || "")} · Hi!ckathon #7, track 5 · 551,850 speeches since 2010 · ${activeDets.length} speech-level detectors with results · ${RUNS.length} transformer run${RUNS.length === 1 ? "" : "s"}`;
+    $("#meta").innerHTML = `Data generated ${esc(S.generated || "")} · ${activeDets.length} speech-level detectors · ${RUNS.length} transformer run${RUNS.length === 1 ? "" : "s"} · open models only, no paid API`;
     $("#gen-side").textContent = S.generated ? `data ${S.generated}` : "";
-    const rows = [
-      ["Question", "Has the spread of generative AI had an impact on parliamentary speech? How can a speech written by AI be detected?"],
-      ["Data", "Speech records of the Assemblée nationale, Sénat and US Congress since 2010 (551,850 speeches, train and test splits together). UK Commons and Italy serve as controls."],
-      ["Exposure", "ChatGPT on 30 Nov 2022, then GPT-4 (Mar 2023) and GPT-4o (May 2024). Speeches after ChatGPT: Assemblée 39,345 · Sénat 39,074 · US Congress 11,867."],
-      ["Population tests", "Marker-word index, each year vs its 2015–22 trend, data-driven word discovery replicated on the test split, sentence patterns, themes, genre, emotion and style placebos."],
-      ["Controls", "37 placebo dates, fake releases in the UK and Italy, copy-paste templates counted once, the 2019–22 theme mix held fixed, power by injecting markers."],
-      ["Detectors", activeDets.map((d) => esc(d.name)).join(" · ") + (RUNS.length ? "" : " · transformer detectors (embed_lr, finetune): pipeline ready, run on GPU")],
-      ["Labels", "Synthetic: open LLMs (Qwen 0.5B–7B, Phi-3.5, Mistral, Llama) rewrite, polish or draft real speeches from before 2022, so each AI text has a human twin on the same topic."],
-      ["Evaluation", "Folds split by speech, AUC per generator and task, leave-one-generator-out, threshold at 1 % false positives on held-out pre-2022 speeches."],
-      ["Rules", "Free, open models only; no judgement about a named member (art. 7 bis); population shares only."],
-    ];
-    $("#setup-tbl").innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+    // hero chart
+    const MI = E.marker_index || {};
+    $("#hero-src").innerHTML = SRC.map((s) => `<button type="button" data-v="${s}" aria-pressed="${s === "us_congress"}">${SHORT[s].replace("US Congress", "US")}</button>`).join("");
+    let hs = seg($("#hero-src"), (v) => { hs = v; drawHero(); });
+    const drawHero = () => {
+      xy($("#ch-hero"), { x: [2015, 2026.6], ref: 100, height: 280, yLabel: "index, 2016–21 = 100", tipFmt: (v) => fmt(v, 0), xLabelFmt: (x) => halfFmt(x - 0.25), endLabels: true,
+        series: SRC.filter((s) => MI[s]).sort((a, b) => (a === hs) - (b === hs)).map((s) => ({ name: SHORT[s], color: s === hs ? color(s) : css("--axis"), width: s === hs ? 3 : 1.5, dots: s === hs, r: 2.8, noEnd: s !== hs, pts: MI[s].all.map((p) => [p[0] + 0.25, p[1]]) })) });
+      const pk = (MI[hs] || { all: [] }).all.reduce((m, p) => (p[1] > m[1] ? p : m), [0, 0]);
+      $("#hero-cap").innerHTML = `${LBL[hs]}: peak at <b>${fmt(pk[1], 0)}</b> in ${halfFmt(pk[0])} (2016–21 = 100). Shaded: after ChatGPT.`;
+    };
+    on("overview", drawHero);
+    // verdicts
+    const VS = ["us_congress", "assemblee", "senat", "uk_commons", "italia"];
+    $("#verdict-tabs").innerHTML = VS.map((s) => `<button type="button" role="tab" data-v="${s}" aria-selected="${s === "us_congress"}"><span class="dot" style="background:${color(s)}"></span>${LBL[s]}${s === "uk_commons" || s === "italia" ? ` <span class="pill">control</span>` : ""}</button>`).join("");
+    let vs = "us_congress";
+    const drawV = () => {
+      const v = verdictFor(vs);
+      const icon = (r) => r.neutral ? (r.ok ? "✓" : "!") : r.hit ? "●" : r.warn ? "◐" : r.ok ? "✓" : "○";
+      const cls = (r) => r.neutral ? "n" : r.hit ? "hit" : r.warn ? "warn" : "ok";
+      $("#verdict").innerHTML = `<div class="v-head" style="--c:${color(vs)}"><span class="badge ${v.status}">${v.badge}</span><p>${v.head}</p></div>
+        <div class="v-rows">${v.rows.map((r) => `<a class="v-row ${cls(r)}" href="#${r.link}"><span class="ic" aria-hidden="true">${icon(r)}</span><span class="tx">${r.t}</span><span class="vv">${r.v}</span><span class="go" aria-hidden="true">→</span></a>`).join("")}</div>
+        <div class="v-legend small"><span>● signal found</span><span>◐ some detectors only</span><span>○ no signal</span><span>✓ check passed</span></div>`;
+    };
+    $("#verdict-tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; vs = b.dataset.v;
+      $$("#verdict-tabs button").forEach((x) => x.setAttribute("aria-selected", x === b)); drawV(); });
+    on("overview", drawV);
+    // key numbers
     const cards = [];
     const u24 = ((E.event_study || {}).us_congress || []).find((r) => r.year === 2024);
-    if (u24) cards.push({ who: "us_congress", v: `×${fmt(u24.ratio, 2)}`, k: `US LLM-marker rate in 2024 vs its 2015–22 trend (z = ${fmt(u24.z, 1)})` });
+    if (u24) cards.push({ who: "us_congress", v: `×${fmt(u24.ratio, 2)}`, k: `US LLM-marker rate in 2024 vs its 2015–22 trend (z = ${fmt(u24.z, 1)})`, href: "trend" });
+    const L = ((CMP.long || {}).summary || []).find((r) => r.detector === "lexicon" && r.source === "us_congress" && r.min_words === (CMP.long || {}).meta?.main_threshold);
+    if (L) cards.push({ who: "us_congress", v: `${fmt(L.before, 1)} → ${fmt(L.after, 1)} %`, k: `US speeches of ${CMP.long.meta.main_threshold}+ words flagged as AI-like, before vs after ChatGPT`, href: "long" });
     const pw = (E.power || []).filter((r) => r.setup === "real" && r.lambda === 3 && r.mds != null);
     if (pw.length) { const a = pw.find((r) => r.source === "assemblee"), s = pw.find((r) => r.source === "senat");
-      cards.push({ who: "assemblee", who2: "senat", v: `≤ ${Math.max(a ? a.mds : 0, s ? s.mds : 0)} %`, k: `French speeches that could be AI-drafted unseen (Assemblée ${a ? a.mds : "–"} %, Sénat ${s ? s.mds : "–"} %)` }); }
+      cards.push({ who: "assemblee", who2: "senat", v: `≤ ${Math.max(a ? a.mds : 0, s ? s.mds : 0)} %`, k: "of French speeches could be chatbot-drafted without the trend test noticing", href: "robustness" }); }
     const fp = (E.false_positive || []).filter((r) => String(r.kind).startsWith("never"));
-    if (fp.length) cards.push({ who: "uk_commons", who2: "italia", v: `${fp.filter((r) => r.markers > 0).length} / ${fp.length}`, k: "false alarms: fake-release years where LLM markers rose" });
-    const withUS = activeDets.filter((d) => beforeAfter(d, "us_congress"));
-    const agreeing = withUS.filter((d) => { const r = beforeAfter(d, "us_congress"); return r.after > r.before * 1.3; });
-    if (withUS.length) cards.push({ who: "us_congress", v: `${agreeing.length} / ${withUS.length}`, k: "detectors flagging ≥ 30 % more US speeches after ChatGPT than in 2019–22" });
-    $("#stats").innerHTML = cards.map((c) => `<div class="stat"><div class="who"><span class="dot" style="background:${color(c.who)}"></span>${SHORT[c.who]}${c.who2 ? ` · <span class="dot" style="background:${color(c.who2)}"></span>${SHORT[c.who2]}` : ""}</div><div class="v">${c.v}</div><div class="k">${c.k}</div></div>`).join("");
+    if (fp.length) cards.push({ who: "uk_commons", who2: "italia", v: `${fp.filter((r) => r.markers > 0).length} / ${fp.length}`, k: "false alarms in fake-release years of the control chambers", href: "robustness" });
+    $("#stats").innerHTML = cards.map((c) => `<a class="stat link" href="#${c.href}"><div class="who"><span class="dot" style="background:${color(c.who)}"></span>${SHORT[c.who]}${c.who2 ? ` · <span class="dot" style="background:${color(c.who2)}"></span>${SHORT[c.who2]}` : ""}</div><div class="v">${c.v}</div><div class="k">${c.k}</div><span class="go">Open →</span></a>`).join("");
+    // design flow
+    FLOW[2].k = `${activeDets.length} detectors computed`;
+    FLOW[2].body = `<ul class="clean"><li>${activeDets.map((d) => `<b>${esc(d.name)}</b> (${esc(d.kind)})`).join(", ")}.</li>
+      <li>Synthetic labels: open LLMs (Qwen, Phi-3.5, Mistral, Llama) rewrite, polish or draft real pre-2022 speeches, so each AI text has a human twin on the same topic.</li>
+      <li>Thresholds set at 1 % false positives before ChatGPT; folds split by speech; leave-one-generator-out.</li></ul>`;
+    $("#flow").innerHTML = FLOW.map((f, i) => `<button type="button" role="tab" data-i="${i}" aria-selected="${i === 0}"><span class="n">${i + 1}</span><span class="t">${f.t}</span><span class="k">${f.k}</span></button>`).join("");
+    const drawF = (i) => { const f = FLOW[i]; $("#flow-detail").innerHTML = `${f.body}<div class="flow-links">${f.links.map(([h, t]) => `<a class="btn-ghost sm" href="#${h}">${t} →</a>`).join("")}</div>`; };
+    $("#flow").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#flow button").forEach((x) => x.setAttribute("aria-selected", x === b)); drawF(+b.dataset.i); });
+    drawF(0);
+    // explore
+    const groups = [...new Set(pages.filter((p) => p.id !== "overview").map((p) => p.dataset.group))];
+    $("#explore").innerHTML = pages.filter((p) => p.id !== "overview").map((p) => `<a class="ex-card g${groups.indexOf(p.dataset.group)}" href="#${p.id}"><span class="grp-t">${esc(p.dataset.group)}</span><b>${esc(p.dataset.title)}</b><span>${DESC[p.id] || ""}</span></a>`).join("");
   }
 
   /* ================================================================= DATA */
@@ -604,13 +686,188 @@
       const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
       root.dataset.theme = dark ? "light" : "dark";
       try { localStorage.setItem("t5-theme", root.dataset.theme); } catch (e) { /* ignore */ }
-      overview(); renderPage(current);
+      renderPage(current);
     });
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => renderPage(current));
     $("#nav-open").addEventListener("click", () => document.body.classList.toggle("nav-open"));
     document.addEventListener("click", (e) => { if (document.body.classList.contains("nav-open") && !e.target.closest(".side") && !e.target.closest("#nav-open")) document.body.classList.remove("nav-open"); });
   }
 
-  buildNav(); chrome(); overview(); dataPage(); vocab(); trend(); themes(); patterns(); robustness(); detectors(); trained(); where(); logs(); gallery();
+
+  /* =========================================================== events + stack */
+  function drawEvents(s, events, X, m, H, x0, x1) {
+    const last = [-1e9, -1e9];             // two rows of markers above the plot, so close events do not overlap
+    events.forEach((e) => {
+      if (e.x <= x0 || e.x >= x1) return;
+      const px = X(e.x), row = px - last[0] >= 18 ? 0 : px - last[1] >= 18 ? 1 : 0;
+      last[row] = px;
+      const cy = m.t - 26 + row * 17;
+      add(s, "line", { x1: px, x2: px, y1: cy + 8, y2: H - m.b, stroke: css("--ink-2"), "stroke-width": 0.9, "stroke-dasharray": "1 3" });
+      const g = add(s, "g", { style: "cursor:default" });
+      add(g, "circle", { cx: px, cy, r: 8, fill: css("--ink"), stroke: css("--bg"), "stroke-width": 1.5 });
+      add(g, "text", { x: px, y: cy + 3.5, "text-anchor": "middle", style: `fill:${css("--bg")};font-size:9.5px;font-weight:700` }, e.n);
+      const t = `<b>${e.n}. ${esc(e.label)}</b><br>${esc(e.date)}`;
+      g.addEventListener("mousemove", (ev) => showTip(t, ev.pageX, ev.pageY)); g.addEventListener("mouseleave", hideTip);
+      g.addEventListener("touchstart", (ev) => showTip(t, ev.touches[0].pageX, ev.touches[0].pageY), { passive: true });
+    });
+  }
+  function stacked(container, o) {     // o: years [], layers [{name, color, vals []}], events
+    const W = Math.max(300, container.clientWidth || 700), H = W < 560 ? 320 : 410, m = { t: 44, r: 12, b: 30, l: 44 };
+    const s = svg(W, H), x0 = o.years[0], x1 = o.years[o.years.length - 1] + 1;
+    const X = lin(x0, x1, m.l, W - m.r), Y = lin(0, 100, H - m.b, m.t);
+    [0, 25, 50, 75, 100].forEach((v) => { add(s, "line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "gl" }); add(s, "text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, `${v} %`); });
+    ticks(x0, x1, W < 560 ? 4 : 8).filter(Number.isInteger).forEach((v) => add(s, "text", { x: X(v), y: H - m.b + 18, "text-anchor": "middle" }, v));
+    const cum = o.years.map(() => 0);
+    o.layers.forEach((l) => {
+      const lo = cum.slice(), hi = cum.map((c, i) => c + (l.vals[i] || 0));
+      const pts = o.years.map((y, i) => `${X(y + 0.5)},${Y(hi[i])}`).concat(o.years.slice().reverse().map((y, k) => `${X(y + 0.5)},${Y(lo[o.years.length - 1 - k])}`));
+      add(s, "polygon", { points: pts.join(" "), fill: l.color, opacity: 0.88, stroke: css("--bg"), "stroke-width": 0.6 });
+      hi.forEach((v, i) => (cum[i] = v));
+    });
+    if (o.events) drawEvents(s, o.events, X, m, H, x0, x1);
+    const hl = add(s, "line", { y1: m.t, y2: H - m.b, class: "hover-line", opacity: 0 });
+    const ov = add(s, "rect", { x: m.l, y: m.t + 12, width: W - m.l - m.r, height: H - m.b - m.t - 12, fill: "transparent" });
+    const move = (ev) => {
+      const r = s.getBoundingClientRect(), xv = X.inv((ev.clientX - r.left) * W / r.width);
+      const i = Math.max(0, Math.min(o.years.length - 1, Math.floor(xv - x0)));
+      hl.setAttribute("x1", X(o.years[i] + 0.5)); hl.setAttribute("x2", X(o.years[i] + 0.5)); hl.setAttribute("opacity", 1);
+      const rows = o.layers.map((l) => ({ l, v: l.vals[i] || 0 })).sort((a, b) => b.v - a.v).map(({ l, v }) => `<div><span class="dot" style="background:${l.color}"></span> ${esc(l.name)}: <b>${fmt(v, 1)} %</b></div>`).join("");
+      showTip(`<div style="opacity:.75">${o.years[i]}${o.note ? ` · ${o.note(i)}` : ""}</div>${rows}`, ev.pageX, ev.pageY);
+    };
+    ov.addEventListener("mousemove", move); ov.addEventListener("touchstart", (e) => move(e.touches[0]), { passive: true });
+    ov.addEventListener("mouseleave", () => { hl.setAttribute("opacity", 0); hideTip(); });
+    container.innerHTML = ""; container.appendChild(s);
+  }
+
+  /* ========================================================= LONG SPEECHES */
+  const DETNAME = { lexicon: "Lexicon threshold", tfidf_v0: "TF-IDF v0", mixture: "Poisson mixture" };
+  function longPage() {
+    const L = CMP.long; if (!L) { $("#ch-long").innerHTML = `<p class="small">Run <code>python -m src.t5_llm_detector long</code>.</p>`; return; }
+    const main = L.meta.main_threshold; $("#long-thr").textContent = main;
+    $("#long-meta").innerHTML = `Main threshold: <b>${main} words</b> (sensitivity: ${L.meta.thresholds.join(", ")}) · speeches up to ${int(L.meta.max_words)} words · detectors re-calibrated within each length class`;
+    const dets = [...new Set(L.summary.map((r) => r.detector))];
+    $("#long-det").innerHTML = dets.map((d) => `<option value="${d}">${DETNAME[d] || d}</option>`).join("");
+    $("#long-min").innerHTML = L.meta.thresholds.map((t) => `<option value="${t}"${t === main ? " selected" : ""}>≥ ${t} words</option>`).join("");
+    $("#long-src").innerHTML = SRC.map((s) => `<button type="button" data-v="${s}" aria-pressed="${s === "us_congress"}">${SHORT[s]}</button>`).join("");
+    let src = seg($("#long-src"), (v) => { src = v; draw(); });
+    const pick = (det, t, s) => L.prevalence.filter((r) => r.detector === det && r.min_words === t && r.source === s).sort((a, b) => a.half - b.half);
+    const draw = () => {
+      const det = $("#long-det").value, t = +$("#long-min").value, a = pick(det, t, src), b = pick(det, 100, src);
+      xy($("#ch-long"), { x: [2015, 2026.6], ref: det === "mixture" ? null : 1, zeroBase: true, endLabels: true, yLabel: "% flagged", tipFmt: (v) => pct(v, 2), yFmt: (v) => `${v} %`, xLabelFmt: (x) => halfFmt(x - 0.25),
+        series: [{ name: `≥ ${t} words`, color: color(src), dots: true, r: 2.8, gap: 0.6, pts: a.map((r) => [r.half + 0.25, r.flagged_pct]), band: a.map((r) => [r.half + 0.25, r.ci_low, r.ci_high]), tip: (i) => ` <span style="opacity:.75">n ${int(a[i].n)}</span>` },
+          ...(t !== 100 ? [{ name: "≥ 100 words", color: css("--ink-3"), dash: true, width: 1.6, gap: 0.6, pts: b.map((r) => [r.half + 0.25, r.flagged_pct]) }] : [])].filter((x) => x.pts.length) });
+      const sm = L.summary.filter((r) => r.detector === det);
+      xy($("#ch-long-sens"), { x: [Math.min(...L.meta.thresholds) - 30, Math.max(...L.meta.thresholds) + 30], releases: false, ref: 1, zeroBase: true, endLabels: true, height: 280,
+        xTicks: L.meta.thresholds, yLabel: "after / before", tipFmt: (v) => `×${fmt(v)}`, yFmt: (v) => `×${v}`, xLabelFmt: (x) => `≥ ${x} words`,
+        series: SRC.map((s) => { const r = sm.filter((x) => x.source === s).sort((p, q) => p.min_words - q.min_words); return { name: SHORT[s], color: color(s), dots: true, pts: r.map((x) => [x.min_words, x.ratio]), tip: (i) => ` <span style="opacity:.75">${fmt(r[i].before)} → ${fmt(r[i].after)} %</span>` }; }).filter((x) => x.pts.length) });
+    };
+    $("#long-det").addEventListener("change", draw); $("#long-min").addEventListener("change", draw); on("long", draw);
+    const rows = L.summary.filter((r) => r.min_words === main).sort((a, b) => dets.indexOf(a.detector) - dets.indexOf(b.detector) || SRC.indexOf(a.source) - SRC.indexOf(b.source));
+    $("#long-tbl").innerHTML = table([{ h: "Detector", f: (r) => DETNAME[r.detector] || r.detector }, { h: "Chamber", f: (r) => chamber(r.source) },
+      { h: "Before", r: 1, f: (r) => pct(r.before, 2) }, { h: "After", r: 1, f: (r) => pct(r.after, 2) },
+      { h: "Difference [95 % CI]", r: 1, f: (r) => { const t = `${r.diff > 0 ? "+" : ""}${fmt(r.diff, 2)} pts <span class="small">[${fmt(r.diff_lo, 2)}, ${fmt(r.diff_hi, 2)}]</span>`; return r.diff_lo > 0 ? `<b style="color:var(--bad)">${t}</b>` : t; } },
+      { h: "n after", r: 1, f: (r) => int(r.n_after) }], rows);
+  }
+
+  /* ======================================================= THEMES OVER TIME */
+  const TCOL = { economie_emploi: "#2a78d6", finances_publiques: "#184f95", retraites_social: "#eb6834", sante_crise_sanitaire: "#e34948", immigration_asile: "#a32a2a",
+    climat_energie: "#1baf7a", europe_souverainete: "#8250df", international_defense: "#7c8590", institutions_democratie: "#eda100", numerique_ia_info: "#e87ba4" };
+  function themesTime() {
+    const T = CMP.theme_share; if (!T) { $("#ch-ts").innerHTML = `<p class="small">Run <code>python -m src.eda.t1_rising_emotion.theme_share</code>.</p>`; return; }
+    const srcs = ["assemblee", "senat", "uk_commons", "us_congress", "italia"].filter((s) => T.some((r) => r.source === s));
+    $("#ts-src").innerHTML = srcs.map((s) => `<button type="button" data-v="${s}" aria-pressed="${s === "assemblee"}">${SHORT[s]}</button>`).join("");
+    let src = seg($("#ts-src"), (v) => { src = v; draw(); });
+    let mode = seg($("#ts-mode"), (v) => { mode = v; draw(); });
+    const keys = Object.keys(TCOL), vis = new Set(keys);
+    keys.forEach((k) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": "true" }, `<span class="dot" style="background:${TCOL[k]}"></span>${esc(tLabel(k))}`);
+      b.addEventListener("click", () => { vis.has(k) ? vis.delete(k) : vis.add(k); b.setAttribute("aria-pressed", vis.has(k)); draw(); }); $("#ts-chips").appendChild(b); });
+    const evAll = (CMP.theme_events || []).map((e, i) => ({ ...e, n: i + 1 }));
+    const draw = () => {
+      const rows = T.filter((r) => r.source === src), years = [...new Set(rows.map((r) => r.year))].sort((a, b) => a - b);
+      const ev = evAll.filter((e) => e.chambers === "all" || e.chambers.split(" ").includes(src));
+      const val = (k) => years.map((y) => (rows.find((r) => r.year === y && r.theme === k) || {}).share_pct || 0);
+      const noTheme = (i) => { const r = rows.find((x) => x.year === years[i]); return r ? `${fmt(r.no_theme_pct, 0)} % of speeches without a theme · n themed ${int(r.n_themed)}` : ""; };
+      $("#ts-chips").style.display = mode === "lines" ? "" : "none";
+      if (mode === "stack") stacked($("#ch-ts"), { years, layers: keys.map((k) => ({ name: tLabel(k), color: TCOL[k], vals: val(k) })), events: ev, note: noTheme });
+      else xy($("#ch-ts"), { x: [years[0], years[years.length - 1] + 1], releases: false, zeroBase: true, endLabels: true, yLabel: "% of themed speeches", tipFmt: (v) => pct(v, 1), yFmt: (v) => `${v} %`, xLabelFmt: (x) => Math.floor(x), events: ev,
+        series: keys.filter((k) => vis.has(k)).map((k) => ({ name: tLabel(k), color: TCOL[k], dots: true, r: 2.4, pts: years.map((y, i) => [y + 0.5, val(k)[i]]) })) });
+      $("#ts-events").innerHTML = table([{ h: "#", f: (e) => `<b>${e.n}</b>` }, { h: "Date", f: (e) => e.date }, { h: "Event", f: (e) => esc(e.label) }, { h: "Kind", f: (e) => `<span class="pill">${esc(e.kind)}</span>` }], ev);
+    };
+    on("themes-time", draw);
+  }
+
+  /* ======================================================= ACROSS COUNTRIES */
+  function countries() {
+    const Lg = CMP.language; if (!Lg) { $("#ch-lang").innerHTML = `<p class="small">Run <code>python -m src.eda.t2_comparing_parliaments.language_baseline</code>.</p>`; return; }
+    const MN = { valence: "Valence", arousal: "Arousal", anger: "Anger proxy" };
+    $("#lang-meta").innerHTML = `Offsets from ${int((Lg.offsets.find((o) => o.lang === "fr") || {}).n_passages)} FR–EN and ${int((Lg.offsets.find((o) => o.lang === "it") || {}).n_passages)} IT–EN aligned European Parliament passages (${Lg.block} sentences each) · chambers compared over ${Lg.years[0]}–${Lg.years[1]}, speeches with ≥ ${Lg.min_hits} rated words`;
+    const offs = Lg.offsets.filter((o) => o.lang !== "en");
+    $("#lang-off").innerHTML = table([{ h: "Language", f: (o) => ({ fr: "French", it: "Italian" })[o.lang] }, { h: "Metric", f: (o) => MN[o.metric] },
+      { h: "Offset vs English [95 % CI]", r: 1, f: (o) => `<b>${o.offset > 0 ? "+" : ""}${fmt(o.offset, 4)}</b> <span class="small">[${fmt(o.ci_low, 4)}, ${fmt(o.ci_high, 4)}]</span>` },
+      { h: "EP mean EN → L", r: 1, f: (o) => `${fmt(o.ep_mean_en, 3)} → ${fmt(o.ep_mean_lang, 3)}` }, { h: "Same-passage r", r: 1, f: (o) => fmt(o.corr_same_passage, 2) }, { h: "Words rated, L / EN", r: 1, f: (o) => `${fmt(o.coverage_ratio * 100, 0)} %` }], offs);
+    $("#lang-off-cap").innerHTML = `Offset = mean of (score of the passage in the language − score of the same passage in English). Negative valence offsets mean the French and Italian lexicons rate the same content as <b>less pleasant</b> than English does. "Anger proxy" = share of rated words that are both negative and aroused (valence &lt; 0.4, arousal &gt; 0.6). NRC-VAD has no anger dimension, so this is a proxy.`;
+    let met = seg($("#lang-metric"), (v) => { met = v; draw(); });
+    const order = ["uk_commons", "us_congress", "assemblee", "senat", "italia"];
+    const draw = () => {
+      const rows = Lg.chambers.filter((r) => r.metric === met).sort((a, b) => order.indexOf(a.source) - order.indexOf(b.source));
+      const vals = rows.flatMap((r) => [r.raw_lo, r.raw_hi, r.adj_lo, r.adj_hi]), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.15;
+      dotRows($("#ch-lang"), { domain: [lo - pad, hi + pad], xLabel: Lg.metrics[met], tickFmt: (v) => met === "anger" ? `${fmt(v * 100, 1)} %` : fmt(v, 3),
+        rows: rows.map((r) => ({ label: LBL[r.source], pts: [
+          { v: r.raw, lo: r.raw_lo, hi: r.raw_hi, color: css("--ink-3"), open: true, dy: -5, tip: `<b>${LBL[r.source]}</b><br>raw ${fmt(r.raw, 4)} [${fmt(r.raw_lo, 4)}, ${fmt(r.raw_hi, 4)}]<br>n ${int(r.n)}` },
+          { v: r.adjusted, lo: r.adj_lo, hi: r.adj_hi, color: color(r.source), dy: 5, tip: `<b>${LBL[r.source]}</b><br>adjusted ${fmt(r.adjusted, 4)} [${fmt(r.adj_lo, 4)}, ${fmt(r.adj_hi, 4)}]<br>language offset ${r.offset > 0 ? "+" : ""}${fmt(r.offset, 4)}` }] })) });
+      const g = (s) => rows.find((r) => r.source === s) || {};
+      const uk = g("uk_commons"), us = g("us_congress"), an = g("assemblee");
+      $("#lang-cap").innerHTML = `${MN[met]}: open grey = raw, filled = minus the language offset (English chambers unchanged). Whiskers: 95&nbsp;% CI, including the offset's uncertainty. Raw gap UK − Assemblée ${fmt(uk.raw - an.raw, 4)} → adjusted ${fmt(uk.adjusted - an.adjusted, 4)}.`;
+    };
+    on("countries", draw);
+    const A = (s, m) => Lg.chambers.find((r) => r.source === s && r.metric === m) || {};
+    const ukA = A("uk_commons", "anger"), usA = A("us_congress", "anger"), anA = A("assemblee", "anger");
+    const diffSig = ukA.raw_lo > usA.raw_hi ? "the intervals do not overlap" : "the intervals overlap";
+    $("#lang-callouts").innerHTML = `<div class="callout us"><b>Is the UK angrier than the US Congress?</b> Both are English, so no language correction is needed. Anger proxy: UK Commons <b>${fmt(ukA.raw * 100, 2)} %</b> of rated words vs US Congress <b>${fmt(usA.raw * 100, 2)} %</b> (${diffSig}). On arousal, however, the US scores higher (${fmt(A("us_congress", "arousal").raw, 3)} vs ${fmt(A("uk_commons", "arousal").raw, 3)}). The US is more excited, the UK more hostile.</div>
+      <div class="callout fr"><b>What the correction changes.</b> Raw, the French chambers look much less positive than the English ones (valence ${fmt(A("assemblee", "valence").raw, 3)} vs ${fmt(A("uk_commons", "valence").raw, 3)}). About ${fmt(-((Lg.offsets.find((o) => o.lang === "fr" && o.metric === "valence") || {}).offset) / (A("uk_commons", "valence").raw - A("assemblee", "valence").raw) * 100, 0)}&nbsp;% of that gap is the language. After correction, the Assemblée's anger proxy (${fmt(anA.adjusted * 100, 2)} %) is close to the UK's.</div>`;
+    $("#lang-val").innerHTML = table([{ h: "Chamber", f: (r) => chamber(r.source) }, { h: "Lexicon", f: (r) => r.lang.toUpperCase() }, { h: "r valence", r: 1, f: (r) => fmt(r.r_valence, 2) }, { h: "r arousal", r: 1, f: (r) => fmt(r.r_arousal, 2) }, { h: "n", r: 1, f: (r) => int(r.n) }], Lg.validation);
+  }
+
+  /* ======================================================= WITHIN COUNTRIES */
+  function institutionsPage() {
+    const I = CMP.institutions; if (!I) { $("#ch-inst").innerHTML = `<p class="small">Run <code>python -m src.eda.t2_comparing_parliaments.institutions</code>.</p>`; return; }
+    const IC = { assemblee: color("assemblee"), senat: color("senat"), us_house: color("us_congress"), us_senate: css("--d-1") };
+    let pair = seg($("#inst-pair"), (v) => { pair = v; draw(); drawMix(); });
+    let dim = seg($("#inst-mix"), (v) => { dim = v; drawMix(); });
+    const draw = () => {
+      const [a, b] = I.pairs[pair], box = $("#ch-inst");
+      box.innerHTML = Object.keys(I.metrics).map((m) => `<div style="margin-bottom:6px"><div class="small" style="margin:8px 0 0"><b style="color:var(--ink)">${esc(I.metrics[m])}</b></div><div data-m="${m}"></div></div>`).join("");
+      Object.keys(I.metrics).forEach((m) => {
+        const rows = I.specs.map((sp) => I.gaps.find((g) => g.country === pair && g.metric === m && g.spec === sp)).filter(Boolean);
+        if (!rows.length) return;
+        const ext = Math.max(...rows.flatMap((r) => [Math.abs(r.ci_low), Math.abs(r.ci_high)]), 1e-6) * 1.15;
+        const pctM = !["valence", "arousal"].includes(m);
+        dotRows($(`[data-m="${m}"]`, box), { domain: [-ext, ext], refs: [0], tickFmt: (v) => pctM ? `${fmt(v, 1)}` : fmt(v, 3),
+          rows: rows.map((r) => ({ label: r.spec, pts: [{ v: r.gap, lo: r.ci_low, hi: r.ci_high, color: r.ci_low > 0 || r.ci_high < 0 ? IC[b] : css("--ink-3"),
+            tip: `<b>${esc(r.spec)}</b><br>${I.labels[b]} − ${I.labels[a]}: ${fmt(r.gap, pctM ? 2 : 4)}${pctM ? " pts" : ""}<br>[${fmt(r.ci_low, pctM ? 2 : 4)}, ${fmt(r.ci_high, pctM ? 2 : 4)}] · n ${int(r.n)}<br>means: ${fmt(r.mean_first, pctM ? 2 : 4)} vs ${fmt(r.mean_second, pctM ? 2 : 4)}` }] })) });
+      });
+      const ar = I.gaps.filter((g) => g.country === pair && g.metric === "arousal"), r0 = ar.find((g) => g.spec === "raw"), r3 = ar[ar.length - 1];
+      $("#inst-cap").innerHTML = `Gap = <b>${I.labels[b]} − ${I.labels[a]}</b> (${esc((r0 || {}).years || "")}), OLS with HC1 95&nbsp;% CI. Coloured dot: the interval excludes 0. Percent metrics are in percentage points. ` +
+        (r0 && r3 ? `Arousal: ${fmt(r0.gap, 4)} raw → ${fmt(r3.gap, 4)} with every control, so ${fmt((1 - r3.gap / r0.gap) * 100, 0)}&nbsp;% of the gap is structure and the rest is the institution's own register.` : "");
+      const P = I.per_seat.filter((r) => [a, b].includes(r.chamber));
+      $("#inst-seats").innerHTML = table([{ h: "Chamber", f: (r) => `<span class="dot" style="background:${IC[r.chamber]}"></span> ${I.labels[r.chamber]}` }, { h: "Reaction", f: (r) => r.metric }, { h: "Seats", r: 1, f: (r) => r.seats },
+        { h: "% of speeches", r: 1, f: (r) => pct(r.pct_speeches, 2) }, { h: "per 100 seats", r: 1, f: (r) => fmt(r.per_100_seats, 3) }], P);
+      const ra = P.filter((r) => r.metric === "interruption"), x = ra.find((r) => r.chamber === a), y = ra.find((r) => r.chamber === b);
+      $("#inst-seats-cap").innerHTML = x && y ? `Interruptions: ${I.labels[a]} ${fmt(x.pct_speeches / Math.max(y.pct_speeches, 1e-6), 1)}× the rate of the ${I.labels[b]} per speech, ${fmt(x.per_100_seats / Math.max(y.per_100_seats, 1e-6), 1)}× per seat. ` +
+        (pair === "France" ? "Dividing by seats makes the gap smaller, but it remains large: the Sénat's transcripts rarely record reactions at all. That is an editorial convention, and size cannot correct it." : "US records almost never transcribe reactions (rates near 0), so per-seat rates mostly amplify noise. Read the emotion rows, not the reaction rows, for the US.") : "";
+    };
+    const drawMix = () => {
+      const [a, b] = I.pairs[pair], M = I.mix.filter((r) => r.dimension === dim && [a, b].includes(r.chamber));
+      const cats = [...new Set(M.map((r) => r.category))].sort((p, q) => (M.find((r) => r.category === q && r.chamber === a) || {}).pct - (M.find((r) => r.category === p && r.chamber === a) || {}).pct);
+      const max = Math.max(...M.map((r) => r.pct)) * 1.05;
+      $("#inst-mix-body").innerHTML = `<div class="bars"></div>`;
+      bars($("#inst-mix-body .bars"), cats.map((c) => { const va = (M.find((r) => r.category === c && r.chamber === a) || {}).pct || 0, vb = (M.find((r) => r.category === c && r.chamber === b) || {}).pct || 0;
+        return { label: esc(dim === "theme" ? tLabel(c) : c), v: va, v2: vb, text: `${fmt(va, 1)} / ${fmt(vb, 1)}`, color: IC[a], title: `${I.labels[a]} ${fmt(va, 1)} % · ${I.labels[b]} ${fmt(vb, 1)} %` }; }), { max });
+      $("#inst-mix-body").insertAdjacentHTML("beforeend", `<div class="legend"><span><span class="dot" style="background:${IC[a]}"></span>${I.labels[a]} (thick bar)</span><span><span class="dot" style="background:var(--ink-3)"></span>${I.labels[b]} (thin bar)</span></div>`);
+    };
+    on("institutions", () => { draw(); drawMix(); });
+  }
+
+  buildNav(); chrome(); overview(); dataPage(); vocab(); trend(); themes(); patterns(); robustness(); detectors(); trained(); where(); logs(); gallery(); longPage(); themesTime(); countries(); institutionsPage();
   show(location.hash.slice(1) || "overview");
 })();

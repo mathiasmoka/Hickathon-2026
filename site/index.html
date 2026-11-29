@@ -20,36 +20,55 @@
 <main id="main">
 
 <!-- ============================================================ OVERVIEW -->
-<article class="page" id="overview" data-title="Overview" data-group="Report">
-  <h1>Legislatures &amp; generative AI: did ChatGPT walk into the chamber?</h1>
-  <div class="meta" id="meta"></div>
-  <h2 style="border-top:0;padding-top:0;margin-top:0">Setup</h2>
-  <p class="lead">The organisers asked: <i>"Has the spread of generative AI had an impact? How can a discourse made by AI be
-    detected?"</i> We answer at two levels. First, we look for population-level traces in every speech since 2010,
-    each test with its own control. Second, we use speech-level detectors, from label-free baselines to classifiers
-    trained on AI rewrites of real speeches.</p>
-  <div class="fig flush" data-png="setup"><div class="hd"><h3>Study design</h3></div><div class="bd"><div class="scroll-x"><table class="t kv" id="setup-tbl"></table></div></div></div>
+<article class="page front" id="overview" data-title="Overview" data-group="Report">
+  <section class="hero">
+    <div class="hero-text">
+      <div class="kicker">Hi!ckathon #7 · AI &amp; Democracy · Track 5</div>
+      <h1>Did ChatGPT walk into the chamber?</h1>
+      <p class="lede">Has generative AI changed how lawmakers speak, and can anyone tell when a speech was written by a machine?
+        We read <b>551,850 speeches</b> from the Assemblée nationale, the Sénat and the US Congress, and used the UK Commons and the
+        Italian Parliament as controls.</p>
+      <div class="cta"><a class="btn-primary" href="#vocabulary">See the evidence →</a><a class="btn-ghost" href="#detectors">Compare the detectors</a></div>
+      <div class="meta-line" id="meta"></div>
+    </div>
+    <div class="hero-chart fig">
+      <div class="hd"><h3>The LLM-marker index</h3><div class="seg" id="hero-src" role="group" aria-label="Highlight a chamber"></div></div>
+      <div class="bd"><div class="chart" id="ch-hero"></div></div>
+      <p class="cap" id="hero-cap">Rate of chatbot-typical words per half-year (2016–21 = 100). Pick a chamber to highlight it.</p>
+    </div>
+  </section>
 
-  <h2>Key numbers</h2>
-  <div class="stats" id="stats"></div>
-  <div class="callouts">
-    <div class="callout us"><b>US Congress: yes, in its written statements.</b> In 2024, LLM-typical vocabulary (<i>unwavering</i>,
-      <i>a testament to</i>, <i>crucial</i>…) runs at about twice its pre-ChatGPT trend. The rise holds after removing copy-pasted
-      templates, holds within every theme and shows up in the sentence patterns too. Every detector agrees, and the rise is
-      concentrated in tributes and recognitions.</div>
-    <div class="callout fr"><b>France: no detectable trace.</b> The words that rise are the legislative agenda (end-of-life bill,
-      farm protests), not chatbot style. The power test sets a bound: if more than about 5&nbsp;% of speeches had been
-      drafted with chatbot-like intensity, we would have seen it. One exception to watch: the first TF-IDF detector flags about
-      twice as many Assemblée speeches after 2023, while the label-free lexicon threshold does not move (see <a href="#detectors">Detectors compared</a>).</div>
-  </div>
-  <h2>Takeaways</h2>
-  <ul class="clean" id="takeaways">
-    <li><b>The method does not invent effects.</b> UK Commons and Italy, given a fake release date, show no excess of LLM markers.</li>
-    <li><b>It is the wording, not the subject.</b> Holding the 2019–22 theme mix fixed leaves the US ratio unchanged (×1.74 → ×1.72).</li>
-    <li><b>Several detectors, one US picture.</b> A lexicon threshold, an unsupervised Poisson mixture and a supervised TF-IDF detector were built independently, and all three rise in the US Congress in 2023–24, about ×2.3 to ×3.7. In France they disagree: only TF-IDF v0 rises, in the Assemblée.</li>
-    <li><b>Emotion did not change.</b> Valence and arousal do not break at ChatGPT any more than at 37 random placebo dates.</li>
-    <li><b>Never a verdict on a person.</b> Every number is a share of speeches by chamber, period, theme or genre (rules, art. 7 bis).</li>
-  </ul>
+  <section class="front-sec">
+    <div class="sec-head"><h2>The answer, chamber by chamber</h2><p class="muted">Pick a parliament. Every line is a separate test with its own control.</p></div>
+    <div class="tabs" id="verdict-tabs" role="tablist" aria-label="Chamber"></div>
+    <div class="verdict" id="verdict" role="tabpanel"></div>
+  </section>
+
+  <section class="front-sec">
+    <div class="sec-head"><h2>Key numbers</h2><p class="muted">Click a number to open the page behind it.</p></div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="front-sec">
+    <div class="sec-head"><h2>How we answered</h2><p class="muted">Four steps, from the raw records to robustness checks. Click a step.</p></div>
+    <div class="flow" id="flow" role="tablist" aria-label="Study design"></div>
+    <div class="flow-detail" id="flow-detail" role="tabpanel"></div>
+  </section>
+
+  <section class="front-sec">
+    <div class="sec-head"><h2>Explore the report</h2><p class="muted">Every page, grouped as in the sidebar.</p></div>
+    <div class="explore" id="explore"></div>
+  </section>
+
+  <section class="front-sec">
+    <div class="sec-head"><h2>Remember</h2></div>
+    <ol class="remember">
+      <li><b>The method does not invent effects.</b> With a fake release date, the UK Commons and Italy show no excess of LLM markers.</li>
+      <li><b>It is the wording, not the subject.</b> Holding the 2019–22 theme mix fixed leaves the US ratio unchanged.</li>
+      <li><b>Emotion did not change.</b> Valence and arousal do not break at ChatGPT any more than at 37 random placebo dates.</li>
+      <li><b>Never a verdict on a person.</b> Every number is a share of speeches by chamber, period, theme or genre (rules, art. 7 bis).</li>
+    </ol>
+  </section>
 </article>
 
 <!-- ================================================================ DATA -->
@@ -165,6 +184,29 @@
   </div>
 </article>
 
+<!-- ======================================================== LONG SPEECHES -->
+<article class="page" id="long" data-title="Long speeches only" data-group="Speech-level detection" hidden>
+  <h1>Share of AI-like speeches, long speeches only</h1>
+  <div class="meta" id="long-meta">Prepared statements are where AI drafting is plausible and detectable; short replies are not.</div>
+  <p class="prose">A one-line reply ("I yield back", "Très bien !") is almost never drafted with a chatbot, and it contains too few
+    words for any detector. We therefore re-estimate the share of AI-like speeches on <b>long speeches only</b>. The main threshold is
+    <b id="long-thr">300</b> words, the "prepared speech" cut already used in the EDA. Each detector is <b>re-calibrated inside each length class</b>:
+    its threshold is again the 99th percentile of that chamber's pre-ChatGPT speeches of the same length. So "1 % flagged before ChatGPT" still holds,
+    and long speeches cannot look more AI-like just because they score higher.</p>
+  <div class="fig"><div class="hd"><h3>% flagged per half-year</h3>
+      <div class="ctl"><span class="lab">Detector</span><select id="long-det" aria-label="Detector"></select>
+      <span class="lab">Min. length</span><select id="long-min" aria-label="Minimum length"></select></div>
+      <div class="seg" id="long-src" role="group" aria-label="Chamber"></div><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="chart" id="ch-long"></div></div>
+    <p class="cap">Solid line: speeches of at least the selected length (95&nbsp;% band). Dotted line: all speeches of 100 words or more, for comparison.
+      Dashed line: the 1&nbsp;% calibration level (the Poisson mixture keeps its own P(AI)&nbsp;&gt;&nbsp;0.5 rule and floor).</p></div>
+  <div class="fig"><div class="hd"><h3>Does the rise grow as short replies are removed?</h3><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="chart" id="ch-long-sens"></div></div>
+    <p class="cap">After / before ratio (2023+ vs 2019 – mid-2022) as a function of the minimum length, for the selected detector.</p></div>
+  <div class="fig flush"><div class="hd"><h3>Before vs after, at the main threshold</h3></div><div class="bd"><div class="scroll-x" id="long-tbl"></div></div>
+    <p class="cap" style="padding-top:12px">Difference in percentage points with its 95&nbsp;% interval. Bold red: the interval excludes zero. The Sénat's lexicon rise among long speeches (about ×2) has an interval that still touches zero, so it is a lead to follow, not a finding.</p></div>
+</article>
+
 <!-- ===================================================== TRAINED DETECTORS -->
 <article class="page" id="trained" data-title="Trained detectors" data-group="Speech-level detection" hidden>
   <h1>Trained detectors: learning from AI rewrites</h1>
@@ -202,6 +244,80 @@
   <div id="examples"></div>
 </article>
 
+<!-- ======================================================= THEMES OVER TIME -->
+<article class="page" id="themes-time" data-title="Themes over time" data-group="Parliaments compared" hidden>
+  <h1>What parliaments talk about, year by year</h1>
+  <div class="meta">Share of each policy theme among the speeches that have one, per chamber and year, with key political, economic and historical events.</div>
+  <p class="prose">Each speech is assigned its dominant theme using the organisers' dictionary (French, English and Italian terms). The ten shares
+    sum to 100&nbsp;% each year, so the chart shows how attention shifts between topics, whatever the number of speeches that year. Words that
+    name the chamber or its procedure ("ordine del giorno", "amendments", "majorité"…) are left out; otherwise "Institutions" absorbs every Italian debate.</p>
+  <div class="fig"><div class="hd"><h3>Theme shares and events</h3><div class="seg" id="ts-src" role="group" aria-label="Chamber"></div>
+      <div class="seg" id="ts-mode" role="group" aria-label="View"><button type="button" data-v="stack" aria-pressed="true">Stacked</button><button type="button" data-v="lines" aria-pressed="false">Lines</button></div><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="ctl" id="ts-chips" style="margin-bottom:10px"></div><div class="chart" id="ch-ts"></div></div>
+    <p class="cap">Hover for the year's shares. Numbered markers are events (list below). In "Lines" view, click theme chips to show or hide them.
+      The sample is 15&nbsp;% of all speeches; years with fewer than 150 themed speeches are left out.</p></div>
+  <div class="fig flush"><div class="hd"><h3>Events marked on the chart</h3></div><div class="bd"><div class="scroll-x" id="ts-events"></div></div></div>
+</article>
+
+<!-- ====================================================== ACROSS COUNTRIES -->
+<article class="page" id="countries" data-title="Across countries" data-group="Parliaments compared" hidden>
+  <h1>Emotion across parliaments, with the language effect removed</h1>
+  <div class="meta" id="lang-meta">Strasbourg baseline: the same European Parliament debates, scored in English, French and Italian.</div>
+  <h2 style="border-top:0;padding-top:0;margin-top:0">The problem</h2>
+  <p class="prose">Emotion is scored by looking up each word in the NRC-VAD lexicon of the speech's language. French and Italian use the lexicon's
+    word-by-word translations, which rate words differently and cover fewer of them. A French speech can therefore score lower than an English
+    one for the same underlying sentiment. A raw "UK vs Assemblée" gap mixes politics and language.</p>
+  <h2>The baseline: Strasbourg</h2>
+  <p class="prose">The European Parliament publishes every sitting in all its official languages. In <b>Europarl v7</b>, the same debates (same day,
+    same speakers, same topics) are aligned sentence by sentence in English, French and Italian. Scoring the <i>same passages</i> in each language
+    isolates the language effect. This gives an offset for each language, which we subtract from the national chambers that speak it. English is
+    the reference, so the UK and US need no adjustment.</p>
+  <div class="fig flush"><div class="hd"><h3>Language offsets measured in Strasbourg</h3></div><div class="bd"><div class="scroll-x" id="lang-off"></div></div>
+    <p class="cap" style="padding-top:12px" id="lang-off-cap"></p></div>
+  <div class="fig"><div class="hd"><h3>Chamber means, raw vs language-adjusted</h3>
+      <div class="seg" id="lang-metric" role="group" aria-label="Metric"><button type="button" data-v="valence" aria-pressed="true">Valence</button><button type="button" data-v="arousal" aria-pressed="false">Arousal</button><button type="button" data-v="anger" aria-pressed="false">Anger proxy</button></div><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="chart" id="ch-lang"></div><div class="legend"><span><span class="dot" style="border:1.6px solid var(--ink-3);background:transparent"></span>raw</span><span><span class="dot" style="background:var(--ink-2)"></span>language-adjusted (chamber colour)</span></div></div>
+    <p class="cap" id="lang-cap"></p></div>
+  <div class="callouts" id="lang-callouts"></div>
+  <div class="grid2">
+    <div class="fig flush"><div class="hd"><h3>Is our scorer the organisers' scorer?</h3></div><div class="bd"><div class="scroll-x" id="lang-val"></div></div>
+      <p class="cap" style="padding-top:12px">Pearson correlation between our native-language NRC score and the provided <code>nrc_V_mean</code> /
+        <code>nrc_A_mean</code>. English matches closely. French and Italian match only partly: the provided features appear to be computed on
+        English translations. We therefore rescore <b>every</b> chamber with the native lexicon, so the Strasbourg offsets and the chamber scores
+        come from exactly the same pipeline.</p></div>
+    <div class="fig flush"><div class="hd"><h3>Residual bias</h3></div><div class="bd"><table class="t kv">
+      <tr><td>Translationese</td><td>Many Europarl passages are themselves translations, so their style is flatter than original speech.</td></tr>
+      <tr><td>Lexicon translation</td><td>NRC words are translated one by one, so polysemy and idioms are lost. The offset corrects the average, not word-level errors.</td></tr>
+      <tr><td>Debating culture</td><td>The EP's consensual style is not the national chambers'. The adjustment removes the language component, not cultural norms of expression.</td></tr>
+      <tr><td>Period</td><td>Europarl covers 1996–2011; chambers are compared over 2010–19. We assume the language effect is stable over time.</td></tr>
+    </table></div></div>
+  </div>
+</article>
+
+<!-- ====================================================== WITHIN COUNTRIES -->
+<article class="page" id="institutions" data-title="Within countries" data-group="Parliaments compared" hidden>
+  <h1>Same language, different institutions</h1>
+  <div class="meta">Assemblée nationale vs Sénat, US House vs US Senate. Language is constant; the institutions are not.</div>
+  <p class="prose">Comparing two chambers of the same country removes the language problem, but three structural confounders remain.
+    We control for each in turn so you can see how much of the raw gap each one explains.</p>
+  <div class="fig flush"><div class="bd"><table class="t kv">
+    <tr><td>Topics</td><td>Each chamber debates a different mix of themes. <b>Control:</b> fixed effects for the speech's dominant theme.</td></tr>
+    <tr><td>Debate formats</td><td>Questions to the government, amendment debates, short procedural interjections and tributes each have their own tone. <b>Control:</b> a format inferred from the text, plus length bins. It is a proxy, since the records do not carry the sitting type.</td></tr>
+    <tr><td>Hemicycle size</td><td>Applause and interruptions are audience reactions, so a larger chamber produces more of them mechanically. <b>Control:</b> reaction rates also per 100 seats (Assemblée 577, Sénat 348, House 435, Senate 100). Actual attendance is not recorded.</td></tr>
+    <tr><td>Common shocks</td><td>Year fixed effects, over the years both chambers are observed.</td></tr>
+  </table></div></div>
+  <div class="fig"><div class="hd"><h3>Gap between the two chambers, by specification</h3>
+      <div class="seg" id="inst-pair" role="group" aria-label="Country"><button type="button" data-v="France" aria-pressed="true">France</button><button type="button" data-v="United States" aria-pressed="false">United States</button></div><button class="btn png" type="button">Copy PNG</button></div>
+    <div class="bd"><div class="chart" id="ch-inst"></div></div>
+    <p class="cap" id="inst-cap"></p></div>
+  <div class="grid2">
+    <div class="fig flush"><div class="hd"><h3>Audience reactions per speech and per 100 seats</h3></div><div class="bd"><div class="scroll-x" id="inst-seats"></div></div>
+      <p class="cap" style="padding-top:12px" id="inst-seats-cap"></p></div>
+    <div class="fig"><div class="hd"><h3>How different are the formats?</h3><div class="seg" id="inst-mix" role="group" aria-label="Dimension"><button type="button" data-v="format" aria-pressed="true">Format</button><button type="button" data-v="theme" aria-pressed="false">Theme</button></div></div>
+      <div class="bd" id="inst-mix-body"></div><p class="cap">Share of each chamber's speeches. Where the mixes differ, raw gaps mix structure and style.</p></div>
+  </div>
+</article>
+
 <!-- ============================================================== LIMITS -->
 <article class="page" id="limits" data-title="Limits & ethics" data-group="About" hidden>
   <h1>What this does and does not show</h1>
@@ -228,6 +344,10 @@
     <tr><td>Zero-shot scores (GPU)</td><td><code>python -m src.t5_llm_detector perplexity --scorer qwen1.5b</code></td><td><code>artifacts/t5_detector/perplexity_*.parquet</code></td></tr>
     <tr><td>Train a detector</td><td><code>python -m src.t5_llm_detector train --detector embed_lr --encoder xlmr</code></td><td><code>reports/t5_detector/runs/&lt;run&gt;/</code></td></tr>
     <tr><td>Colab results back</td><td><code>python -m src.t5_llm_detector unpack &lt;zip&gt;</code></td><td>run folders, logs</td></tr>
+    <tr><td>AI share, long speeches</td><td><code>python -m src.t5_llm_detector long</code></td><td><code>reports/t5_detector/baselines/long_*</code></td></tr>
+    <tr><td>Theme shares + events</td><td><code>python -m src.eda.t1_rising_emotion.theme_share</code></td><td><code>reports/eda/t1/09_*, 10_*</code></td></tr>
+    <tr><td>Language baseline (Europarl)</td><td><code>python -m src.eda.t2_comparing_parliaments.language_baseline</code></td><td><code>reports/eda/t2/12_* … 15_*</code></td></tr>
+    <tr><td>Within-country institutions</td><td><code>python -m src.eda.t2_comparing_parliaments.institutions</code></td><td><code>reports/eda/t2/16_*, 17_*</code></td></tr>
     <tr><td>This site</td><td><code>python -m src.t5_llm_detector site</code></td><td><code>site/data.js</code>, <code>site/img/</code></td></tr>
   </table></div></div></div>
   <h2>Logs</h2>
