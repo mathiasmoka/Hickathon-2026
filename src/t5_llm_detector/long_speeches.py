@@ -11,7 +11,8 @@ threshold, Poisson mixture P(AI) > 0.5, TF-IDF v0 threshold, all set on the full
 Only the population changes. So the pre-ChatGPT share among long speeches is no longer 1 % by construction: it
 shows whether long speeches were already flagged more often, and the before / after comparison is made within the
 same length class. Other thresholds (`THRESHOLDS`) are a sensitivity check; `min_words = 100` reproduces the
-"Detectors compared" page exactly.
+"Detectors compared" page exactly. Trained runs (reports/t5_detector/runs/*/scored.parquet) are added the same way;
+they only scored speeches of 120-350 words, so their thresholds stop at 300 (`RUN_THRESHOLDS`).
 
 Outputs in reports/t5_detector/baselines/:
     long_prevalence.csv   detector, min_words, source, half, n, flagged_pct, ci_low, ci_high
@@ -39,14 +40,31 @@ DETECTORS = {"lexicon": "Lexicon threshold", "tfidf_v0": "TF-IDF v0", "mixture":
 MIN_CELL = 80
 
 
-def compute(scores: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+RUN_THRESHOLDS = [100, 200, 300]       # trained runs score speeches of 120-350 words only (TrainConfig.apply_words)
+
+
+def run_scores() -> pd.DataFrame:
+    """Flags of every trained run (reports/t5_detector/runs/<run>/scored.parquet), calibration speeches left out,
+    as extra `flag_run:<name>` columns keyed by speech id."""
+    out = None
+    for path in sorted(K.RUNS_DIR.glob("*/scored.parquet")):
+        d = pd.read_parquet(path, columns=[C.ID, C.SOURCE, "half", "n_words", "calib", "flag"])
+        d = d[~d["calib"]].drop(columns="calib").rename(columns={"flag": f"flag_run:{path.parent.name}"})
+        out = d if out is None else out.merge(d, on=[C.ID, C.SOURCE, "half", "n_words"], how="outer")
+    return out if out is not None else pd.DataFrame()
+
+
+def compute(scores: pd.DataFrame, runs: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     prev, summ = [], []
-    for det in DETECTORS:
+    if runs is not None and len(runs):
+        scores = pd.concat([scores, runs], ignore_index=True)        # different speech sets: each column keeps its own
+    dets = list(DETECTORS) + [c.removeprefix("flag_") for c in scores.columns if c.startswith("flag_run:")]
+    for det in dets:
         col = f"flag_{det}"
         if col not in scores:
             continue
         base = scores.dropna(subset=[col])
-        for t in THRESHOLDS:
+        for t in (RUN_THRESHOLDS if det.startswith("run:") else THRESHOLDS):
             sub = base[base["n_words"] >= t]
             flag = sub[col].astype(bool)
             for (src, half), g in flag.groupby([sub[C.SOURCE], sub["half"]]):
@@ -120,11 +138,12 @@ def run() -> None:
     scores = pd.read_parquet(path)
     if "flag_lexicon" not in scores:
         raise SystemExit("[t5 long] scores.parquet has no flags: rerun `python -m src.t5_llm_detector baselines`")
-    prev, summ = compute(scores)
+    prev, summ = compute(scores, run_scores())
     prev.to_csv(OUT_DIR / "long_prevalence.csv", index=False)
     summ.to_csv(OUT_DIR / "long_summary.csv", index=False)
     (OUT_DIR / "long_meta.json").write_text(json.dumps({"main_threshold": MAIN_THRESHOLD, "thresholds": THRESHOLDS,
-                                                         "max_words": WORDS[1], "recalibrated": False}))
+                                                         "max_words": WORDS[1], "recalibrated": False,
+                                                         "run_thresholds": RUN_THRESHOLDS, "run_words": [120, 350]}))
     figures(prev, summ)
     for t in (100, MAIN_THRESHOLD):
         print(f"[t5 long] speeches >= {t} words, % flagged before -> after:")
