@@ -1,0 +1,5 @@
+# Environnement du pipeline (Python 3.11). Le CLI Kaggle n'est utile que pour kaggle_run.py.
+numpy==2.4.6
+pandas==3.0.6
+pyarrow==26.0.0
+torch==2.15.0
